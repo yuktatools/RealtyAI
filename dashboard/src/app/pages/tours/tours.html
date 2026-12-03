@@ -1,0 +1,204 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h1>Tours</h1>
+      <p class="sub">Agent tours and self-tours for both agents, self-tour approval packets and post-tour follow-ups. Nothing is approved, moved or sent without your action.</p>
+    </div>
+    <button class="btn primary"><app-icon name="plus" />Book a tour</button>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3 class="row">Needs you now <span class="badge count">5</span></h3></div>
+    @for (a of alerts; track a.title) {
+      <div class="list-item responsive">
+        <span class="ico-box" [class.grey]="a.icon === 'lock'"><app-icon [name]="a.icon" /></span>
+        <div class="grow">
+          <div class="row wrap gap-4"><span class="strong">{{ a.title }}</span><span class="badge demo">DEMO</span></div>
+          <div class="meta">{{ a.meta }}</div>
+        </div>
+        <div class="row trail">
+          <span class="avatar">{{ a.who }}</span><span class="small muted">{{ a.whoName }}</span>
+          <button class="btn ghost sm strong">{{ a.action }} <app-icon name="chevron-right" [size]="12" /></button>
+        </div>
+      </div>
+    }
+    <div class="list-item responsive">
+      <span class="ico-box blue"><app-icon name="message" /></span>
+      <div class="grow">
+        <div class="strong">4 post-tour follow-ups to act on</div>
+        <div class="meta">Questions, leads who want to apply and check-ins that are not on record.</div>
+      </div>
+      <div class="row trail"><button class="btn ghost sm strong" (click)="tab.set('followups')">Open follow-ups <app-icon name="chevron-right" [size]="12" /></button></div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button [class.active]="tab() === 'schedule'" (click)="tab.set('schedule')"><app-icon name="calendar" />Schedule</button>
+    <button [class.active]="tab() === 'approvals'" (click)="tab.set('approvals')"><app-icon name="key" />Self-tour approvals <span class="n">2</span></button>
+    <button [class.active]="tab() === 'followups'" (click)="tab.set('followups')"><app-icon name="message" />Post-tour follow-ups <span class="n">4</span></button>
+  </div>
+
+  @switch (tab()) {
+    @case ('schedule') {
+      <div class="toolbar">
+        <div class="row">
+          <button class="icon-btn bordered" aria-label="Previous week"><app-icon name="chevron-left" /></button>
+          <button class="btn sm" disabled>This week</button>
+          <button class="icon-btn bordered" aria-label="Next week"><app-icon name="chevron-right" /></button>
+          <span class="mono strong week">Mar 1 – Mar 7, 2027</span>
+          <span class="badge info">This week</span>
+        </div>
+        <div class="filters">
+          <select class="select" [ngModel]="agent()" (ngModelChange)="agent.set($event)" aria-label="Agent">
+            <option value="">All agents</option><option>Maya Okafor</option><option>Daniel Reyes</option>
+          </select>
+          <select class="select" aria-label="Property"><option>All properties</option></select>
+          <select class="select" [ngModel]="status()" (ngModelChange)="status.set($event)" aria-label="Status">
+            <option value="">All statuses</option>
+            @for (s of ['Done', 'Confirmed', 'Pending', 'Late +10m', 'Move asked', 'Not available', 'No-show', 'Cancelled']; track s) {
+              <option [value]="s">{{ s }}</option>
+            }
+          </select>
+          <div class="seg">
+            <button [class.active]="mode() === 'week'" (click)="mode.set('week')">Week</button>
+            <button [class.active]="mode() === 'list'" (click)="mode.set('list')">List</button>
+          </div>
+        </div>
+      </div>
+      <p class="small muted"><span class="mono">10</span> tours in this week · 5 upcoming or waiting</p>
+
+      @if (mode() === 'week') {
+        <div class="card cal-wrap">
+          <div class="cal">
+            <div class="cal-head corner"></div>
+            @for (d of days; track d.label; let i = $index) {
+              <div class="cal-head" [class.today]="d.today">
+                <div class="strong small row gap-4">{{ d.label }} @if (d.today) { <span class="badge info">Today</span> }</div>
+                <div class="xs muted">{{ countOn(i) ? countOn(i) + ' tour' + (countOn(i) > 1 ? 's' : '') : 'No tours' }}</div>
+              </div>
+            }
+
+            <div class="hours" [style.height.px]="gridHeight">
+              @for (h of hours; track h) {
+                <div class="hour-label" [style.top.px]="top(h)">{{ h > 12 ? h - 12 : h }} {{ h >= 12 ? 'PM' : 'AM' }}</div>
+              }
+            </div>
+            @for (d of days; track d.label; let i = $index) {
+              <div class="day" [class.today]="d.today" [style.height.px]="gridHeight">
+                @for (h of hours; track h) {
+                  <div class="hour-line" [style.top.px]="top(h)"></div>
+                }
+                @for (b of buffersOn(i); track b.lead) {
+                  <div class="buffer" [style.top.px]="top(b.start) - half" [style.height.px]="half"></div>
+                  <div class="buffer" [style.top.px]="top(b.start) + half" [style.height.px]="half"><span>30 min buffer</span></div>
+                }
+                @if (d.today) {
+                  <div class="now" [style.top.px]="nowTop"><span>Now</span></div>
+                }
+                @for (t of toursOn(i); track t.lead) {
+                  <a class="ev {{ statusClass(t) }}" [class.self]="t.kind === 'self'" [style.top.px]="top(t.start)" [routerLink]="['/leads', t.leadId]">
+                    <div class="row gap-4 xs"><span class="mono">{{ time(t.start) }}</span><app-icon [name]="statusIcon(t)" [size]="10" />{{ t.status }}</div>
+                    <div class="row gap-4 ev-name">
+                      @if (t.kind === 'self') { <app-icon name="key" [size]="10" /> }
+                      <span>{{ t.lead }}</span><span class="badge demo">DEMO</span>
+                    </div>
+                  </a>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      } @else {
+        <div class="card">
+          @for (d of days; track d.label; let i = $index) {
+            @if (toursOn(i).length) {
+              <div class="list-day eyebrow">{{ d.label }} @if (d.today) { · Today }</div>
+              @for (t of toursOn(i); track t.lead) {
+                <a class="list-item tour-row" [routerLink]="['/leads', t.leadId]">
+                  <span class="mono strong t-time">{{ time(t.start) }}</span>
+                  <div class="grow">
+                    <div class="row wrap gap-4">
+                      <span class="strong">{{ t.lead }}</span><span class="badge demo">DEMO</span>
+                    </div>
+                    <div class="meta">{{ t.property }} · {{ t.kind === 'self' ? 'Self-tour' : 'Agent tour with ' + t.agent.split(' ')[0] }}</div>
+                  </div>
+                  <span class="badge {{ statusClass(t) === 'struck' || statusClass(t) === 'done' || statusClass(t) === 'grey' ? '' : statusClass(t) }}">
+                    <app-icon [name]="statusIcon(t)" [size]="10" />{{ t.status }}
+                  </span>
+                </a>
+              }
+            }
+          }
+        </div>
+      }
+
+      <div class="legend small muted">
+        <span class="row gap-4"><app-icon name="user" />Agent tour</span>
+        <span class="row gap-4"><span class="sw dashed"></span><app-icon name="key" />Self-tour (dashed outline)</span>
+        <span class="row gap-4"><span class="sw hatch"></span>30-minute buffer around upcoming agent tours, between different properties</span>
+        <span class="row gap-4"><app-icon name="info" />No calendar is connected in the demo. Bookings are recorded in this browser only.</span>
+      </div>
+    }
+
+    @case ('approvals') {
+      <div class="grid g-2">
+        @for (t of selfTours; track t.lead) {
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="row gap-4">{{ t.lead }} <span class="badge demo">DEMO</span></h3>
+                <p class="sub">{{ t.property }} · {{ days[t.day].label }} · {{ time(t.start) }}</p>
+              </div>
+              <span class="badge" [class.warn]="t.status === 'Pending'">{{ t.status === 'Pending' ? 'Waiting for you' : 'Not available' }}</span>
+            </div>
+            <div class="card-body stack" style="gap: 10px">
+              <div class="kv">
+                <div class="k">Screening</div><div class="v">Approved for tour</div>
+                <div class="k">Unit</div><div class="v">{{ t.status === 'Pending' ? 'Vacant' : 'Occupied' }}</div>
+                <div class="k">Lockbox</div><div class="v">{{ t.status === 'Pending' ? 'Ready' : 'Not ready' }}</div>
+                <div class="k">ID photos</div><div class="v">Not collected (AI-10 off)</div>
+              </div>
+              @if (t.status === 'Pending') {
+                <div class="callout"><app-icon name="info" />Approval packet prepared by AI-11. Verify ID your usual way. No lockbox code is released automatically.</div>
+                <div class="row wrap">
+                  <button class="btn primary"><app-icon name="check" [size]="12" />Approve self-tour</button>
+                  <button class="btn danger"><app-icon name="x" [size]="12" />Decline</button>
+                </div>
+              } @else {
+                <div class="callout warn"><app-icon name="lock" />The unit is occupied and the lockbox is not ready, so Approve is not offered.</div>
+                <div class="row wrap">
+                  <button class="btn danger"><app-icon name="x" [size]="12" />Decline request</button>
+                  <button class="btn">Offer an agent tour</button>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    @case ('followups') {
+      <div class="card">
+        <div class="table-wrap">
+          <table class="tbl stack-sm">
+            <thead><tr><th>Lead</th><th>Reply</th><th>AI-09 category</th><th>When</th><th></th></tr></thead>
+            <tbody>
+              @for (f of followUps; track f.lead) {
+                <tr>
+                  <td data-label="Lead"><a [routerLink]="['/leads', f.leadId]">{{ f.lead }}</a> <span class="badge demo">DEMO</span><div class="xs muted">{{ f.property }}</div></td>
+                  <td data-label="Reply">{{ f.text }}</td>
+                  <td data-label="AI-09 category">
+                    <span class="badge" [class.ai]="f.conf !== null">{{ f.category }}</span>
+                    @if (f.conf !== null) { <span class="mono xs muted"> {{ f.conf.toFixed(2) }}</span> }
+                  </td>
+                  <td data-label="When" class="nowrap muted">{{ f.when }}</td>
+                  <td class="right"><button class="btn sm">Act on it</button></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+  }
+</div>

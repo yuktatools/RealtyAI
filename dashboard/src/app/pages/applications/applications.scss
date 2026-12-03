@@ -1,0 +1,53 @@
+.stages {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  .st {
+    padding: 12px 14px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    &:last-child {
+      border-right: 0;
+    }
+    &.flag {
+      box-shadow: inset 3px 0 0 var(--amber);
+    }
+  }
+  .big {
+    font-size: 22px;
+    font-weight: 700;
+    &.zero {
+      color: var(--faint);
+      font-weight: 400;
+    }
+  }
+}
+@media (max-width: 1200px) {
+  .stages {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    .st {
+      border-bottom: 1px solid var(--border);
+    }
+  }
+}
+@media (max-width: 640px) {
+  .stages {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.by-prop {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: inherit;
+  text-decoration: none;
+  padding: 4px 0;
+  &:hover {
+    text-decoration: none;
+  }
+  .progress {
+    height: 3px;
+  }
+}

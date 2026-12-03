@@ -1,0 +1,117 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h1>Properties</h1>
+      <p class="sub">What the assistant may say about each home, what the owner asks for, and whether a self-tour can be approved.</p>
+    </div>
+    <button class="btn primary"><app-icon name="plus" />Add property</button>
+  </div>
+
+  <div class="grid g-4">
+    <button class="card stat as-btn" (click)="pilot.set('pilot')">
+      <span class="t"><app-icon name="flag" />Pilot properties <app-icon class="go" name="arrow-right" /></span>
+      <span class="big">{{ stats.pilot }}</span>
+      <span class="note">5 planned for the pilot</span>
+    </button>
+    <button class="card stat as-btn" (click)="occupancy.set('vacant')">
+      <span class="t"><app-icon name="building" />Vacant now <app-icon class="go" name="arrow-right" /></span>
+      <span class="big">{{ stats.vacant }}</span>
+      <span class="note">{{ stats.occupied }} occupied</span>
+    </button>
+    <button class="card stat as-btn" (click)="selfTourReady.set(true)">
+      <span class="t"><app-icon name="key" />Self-tour ready <app-icon class="go" name="arrow-right" /></span>
+      <span class="big">{{ stats.ready }}</span>
+      <span class="note">Vacant and lockbox ready</span>
+    </button>
+    <button class="card stat as-btn accent-warn" (click)="missingCriteria.set(true)">
+      <span class="t"><app-icon name="warn" />Owner criteria missing <app-icon class="go" name="arrow-right" /></span>
+      <span class="big">{{ stats.missing }}</span>
+      <span class="note">Needs info before AI-13 drafts</span>
+    </button>
+  </div>
+
+  <div class="filters">
+    <label class="search">
+      <app-icon name="search" />
+      <input class="input" placeholder="Search address, unit, city or ID" [ngModel]="q()" (ngModelChange)="q.set($event)" />
+    </label>
+    <div class="seg">
+      <button [class.active]="pilot() === 'all'" (click)="pilot.set('all')">All</button>
+      <button [class.active]="pilot() === 'pilot'" (click)="pilot.set('pilot')">Pilot</button>
+      <button [class.active]="pilot() === 'not'" (click)="pilot.set('not')">Not in pilot</button>
+    </div>
+    <select class="select" [ngModel]="occupancy()" (ngModelChange)="occupancy.set($event)" aria-label="Occupancy">
+      <option value="">Any occupancy</option><option value="vacant">Vacant</option><option value="occupied">Occupied</option>
+    </select>
+    <select class="select" aria-label="Availability"><option>Any availability</option><option>Available now</option><option>Within 30 days</option></select>
+    <button class="chip" [class.active]="missingCriteria()" (click)="missingCriteria.set(!missingCriteria())">Owner criteria missing</button>
+    <button class="chip" [class.active]="selfTourReady()" (click)="selfTourReady.set(!selfTourReady())">Self-tour ready</button>
+    <div class="seg" style="margin-left: auto">
+      <button [class.active]="layout() === 'cards'" (click)="layout.set('cards')"><app-icon name="grid" [size]="12" />Cards</button>
+      <button [class.active]="layout() === 'table'" (click)="layout.set('table')"><app-icon name="list" [size]="12" />Table</button>
+    </div>
+  </div>
+  <p class="small muted">Showing {{ list().length === 8 ? 'all 8' : list().length + ' of 8' }} properties</p>
+
+  @if (layout() === 'cards') {
+    <div class="grid g-4">
+      @for (p of list(); track p.id) {
+        <a class="card prop" [routerLink]="['/properties', p.id]">
+          <div class="row gap-4"><h3>{{ p.address }}</h3><span class="badge demo">DEMO</span></div>
+          <div class="xs muted">{{ p.city }} · {{ p.beds }} bd · {{ p.baths }} ba · {{ p.sqft.toLocaleString('en-US') }} sq ft</div>
+          <div class="row wrap gap-4">
+            @if (p.pilot) { <span class="badge info"><app-icon name="flag" [size]="10" />Pilot</span> } @else { <span class="badge">Not in pilot</span> }
+            @if (p.vacant) { <span class="badge ok"><app-icon name="check" [size]="10" />Vacant</span> } @else { <span class="badge"><app-icon name="user" [size]="10" />Occupied</span> }
+            @if (p.lockboxReady) { <span class="badge ok"><app-icon name="key" [size]="10" />Lockbox ready</span> } @else { <span class="badge warn"><app-icon name="key" [size]="10" />Lockbox not ready</span> }
+          </div>
+          <div class="facts3">
+            <div><div class="xs muted">Rent</div><div class="mono strong">{{ money(p.rent) }}</div><div class="xs muted">per month</div></div>
+            <div><div class="xs muted">Available</div><div>{{ p.available }}</div><div class="xs muted">{{ p.availableIn }}</div></div>
+            <div><div class="xs muted">Unit</div><div>{{ p.unit }}</div></div>
+          </div>
+          <div class="counts">
+            <div><div class="xs muted">Open leads</div><div class="mono strong">{{ p.openLeads }}</div></div>
+            <div><div class="xs muted">Tours this week</div><div class="mono strong">{{ p.toursThisWeek }}</div></div>
+            <div><div class="xs muted">Applications</div><div class="mono strong">{{ p.applications }}</div></div>
+          </div>
+          <div class="foot">
+            <div class="row gap-4 small muted"><app-icon [name]="p.vacant && p.lockboxReady ? 'circle-check' : 'lock'" [size]="12" />{{ selfTourText(p) }}</div>
+            <div class="row wrap gap-4">
+              @if (!p.ownerCriteria) { <span class="badge warn"><app-icon name="warn" [size]="10" />Owner criteria missing</span> }
+              @for (t of p.extraTags ?? []; track t.text) {
+                <span class="badge {{ t.tone }}"><app-icon [name]="t.icon" [size]="10" />{{ t.text }}</span>
+              }
+            </div>
+          </div>
+        </a>
+      } @empty {
+        <div class="card empty" style="grid-column: 1 / -1">No properties match these filters.</div>
+      }
+    </div>
+  } @else {
+    <div class="card">
+      <div class="table-wrap">
+        <table class="tbl stack-sm">
+          <thead><tr><th>Property</th><th>Status</th><th class="right">Rent</th><th>Available</th><th class="right">Open leads</th><th class="right">Tours</th><th class="right">Apps</th><th>Self-tour</th></tr></thead>
+          <tbody>
+            @for (p of list(); track p.id) {
+              <tr class="clickable" [routerLink]="['/properties', p.id]">
+                <td data-label="Property"><span class="strong">{{ p.address }}</span> <span class="badge demo">DEMO</span><div class="xs muted">{{ p.id }} · {{ p.beds }} bd · {{ p.baths }} ba</div></td>
+                <td data-label="Status"><div class="row wrap gap-4">
+                  <span class="badge" [class.info]="p.pilot">{{ p.pilot ? 'Pilot' : 'Not in pilot' }}</span>
+                  <span class="badge" [class.ok]="p.vacant">{{ p.vacant ? 'Vacant' : 'Occupied' }}</span>
+                </div></td>
+                <td data-label="Rent" class="right mono">{{ money(p.rent) }}</td>
+                <td data-label="Available">{{ p.available }} <span class="xs muted">{{ p.availableIn }}</span></td>
+                <td data-label="Open leads" class="right mono">{{ p.openLeads }}</td>
+                <td data-label="Tours" class="right mono">{{ p.toursThisWeek }}</td>
+                <td data-label="Apps" class="right mono">{{ p.applications }}</td>
+                <td data-label="Self-tour" class="small">{{ selfTourText(p) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,200 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <div class="crumbs"><a routerLink="/project">Project</a><app-icon name="chevron-right" [size]="11" />Plan</div>
+      <h1>Release plan</h1>
+      <p class="sub">Leasing AI MVP, Nov 30, 2026 to Mar 15, 2027. Statuses are the ones recorded in the plan documents dated Nov 19, 2026. Your own ticks stay in this browser and never change them.</p>
+    </div>
+    <div class="actions">
+      <button class="btn" (click)="reset()"><app-icon name="repeat" />Reset my updates</button>
+      <a class="btn" href="#s0" (click)="$event.preventDefault(); s0.scrollIntoView({ behavior: 'smooth', block: 'start' })">Open Sprint 0 checklist</a>
+    </div>
+  </div>
+
+  <div class="grid g-4">
+    <div class="card stat"><span class="t">Phase by calendar</span><span class="big" style="font-size: 18px">{{ phase ? phase.name : 'Between phases' }}</span><span class="note">{{ todayLabel }} · this device's date</span></div>
+    <div class="card stat"><span class="t">Next milestone</span><span class="big">{{ daysUntil('2027-01-08') }}<span class="u">days</span></span><span class="note">Compliance sign-off · Jan 8, 2027 · critical path</span></div>
+    <div class="card stat"><span class="t">Full go-live</span><span class="big">{{ daysUntil('2027-03-15') }}<span class="u">days</span></span><span class="note">Mar 15, 2027 · {{ workdaysUntil('2027-03-15') }} weekdays left, break excluded</span></div>
+    <div class="card stat"><span class="t">Sprint 0 checklist</span><span class="big">{{ doneCount() }}<span class="u">of 10 done</span></span><span class="note">Source: 0 started · Yours: {{ doneCount() }} ticked</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head flat"><div><h3>Timeline</h3><p class="sub">Nov 30, 2026 to Mar 15, 2027, 106 days. Bars show planned dates only. Nothing in the source is started, so no progress is drawn.</p></div></div>
+    <div class="card-body"><app-timeline [current]="phase?.code ?? null" /></div>
+    <div class="card-foot">Today: {{ todayLabel }}. The marker uses this device's calendar date, not the demo clock of the workspace pages.</div>
+  </div>
+
+  <!-- Enablers -->
+  <div class="split">
+    <div class="card">
+      <div class="card-head flat">
+        <div><h3 class="row wrap gap-4">Sprint 0: Enablers and setup <span class="badge">Not started</span>@if (phase?.code === 'S0') {<span class="badge info">Current by calendar</span>}</h3><p class="sub">Mon, Nov 30, 2026 to Fri, Dec 11, 2026 · 10 working days</p></div>
+      </div>
+      @for (e of enablers; track e.id) {
+        <div class="list-item">
+          <span class="code-tag">{{ e.id }}</span>
+          <div class="grow"><div class="small strong">{{ e.title }}</div><div class="xs muted">Needed by {{ e.needs.join(', ') }}</div></div>
+          @if (e.note) { <span class="badge warn">{{ e.note }}</span> } @else { <span class="badge">Not started</span> }
+        </div>
+      }
+      <div class="card-foot"><span><strong>Note from ingest:</strong> E6 is listed as a Sprint 0 enabler, but the Sprint 0 row says "Enablers E1–E5" and the checklist has no E6 item. AI-13 (Sprint 4) depends on E6.</span></div>
+    </div>
+    <div class="card">
+      <div class="card-head flat"><div><h3>Also in this phase</h3></div></div>
+      <div class="card-body stack" style="gap: 6px">
+        <span class="badge" style="align-self: flex-start">Feature flags</span>
+        <span class="badge" style="align-self: flex-start">Eval sets (~100 emails, 300 texts)</span>
+        <span class="badge" style="align-self: flex-start">2-week baseline</span>
+        <div class="divider"></div>
+        <div class="eyebrow">Exit criteria</div>
+        <p class="small muted">The source gives no exit criteria for this phase.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sprint 0 checklist -->
+  <section id="s0" #s0 class="card">
+    <div class="card-head">
+      <div><h3>Sprint 0 checklist</h3><p class="sub">Tick items to use this page as a tracker. Source: 0 of 10 done, 0 started · Yours: {{ doneCount() }} ticked in this browser</p></div>
+      <div class="seg">
+        <button [class.active]="s0Filter() === 'all'" (click)="s0Filter.set('all')">All <span class="n">10</span></button>
+        <button [class.active]="s0Filter() === 'open'" (click)="s0Filter.set('open')">Open <span class="n">{{ 10 - doneCount() }}</span></button>
+        <button [class.active]="s0Filter() === 'done'" (click)="s0Filter.set('done')">Done <span class="n">{{ doneCount() }}</span></button>
+      </div>
+    </div>
+    <div class="card-body" style="padding-bottom: 0">
+      <div class="row between small"><span>Tracked as done</span><span class="mono">{{ doneCount() }} of 10</span></div>
+      <div class="progress" style="margin: 6px 0 4px"><div [style.width.%]="doneCount() * 10"></div></div>
+    </div>
+    <div class="table-wrap">
+      <table class="tbl stack-sm">
+        <thead><tr><th>Item</th><th>Linked to</th><th>Source status</th><th>Your update</th></tr></thead>
+        <tbody>
+          @for (s of s0List(); track s.id) {
+            <tr>
+              <td data-label="Item"><label class="row" style="align-items: flex-start"><input type="checkbox" class="check" [checked]="ticks()[s.id]" (change)="toggle(s.id)" /><span><span class="mono xs muted">{{ s.id }}</span> {{ s.text }}</span></label></td>
+              <td data-label="Linked to" class="small">@if (s.link) { {{ s.link }} } @else { <span class="muted">—</span> }@if (s.id === 'S0-10') {<div class="xs warn-text">Due Jan 8, 2027 · {{ relative('2027-01-08') }}</div>}</td>
+              <td data-label="Source status"><span class="badge">Not started</span></td>
+              <td data-label="Your update">@if (ticks()[s.id]) {<span class="badge ok"><app-icon name="check" [size]="10" />Done here</span>} @else {<span class="xs muted">No local update</span>}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="card-foot">Source status comes from the plan documents dated Nov 19, 2026. A tick is yours: it is kept in this browser only and never changes the source status.</div>
+  </section>
+
+  <!-- Milestones -->
+  <section class="card">
+    <div class="card-head flat"><div><h3>Milestones</h3><p class="sub">Dates from the release plan, the gate for each, and the days remaining.</p></div></div>
+    <div class="table-wrap">
+      <table class="tbl stack-sm">
+        <thead><tr><th>No.</th><th>Milestone</th><th>Date</th><th>Gate</th><th>Days remaining</th><th>Your update</th></tr></thead>
+        <tbody>
+          @for (m of milestones; track m.no) {
+            <tr>
+              <td data-label="No." class="mono">{{ m.no }}</td>
+              <td data-label="Milestone"><strong>{{ m.name }}</strong>@if (m.critical) {<div><span class="badge warn">Critical path</span></div>}</td>
+              <td data-label="Date" class="nowrap">{{ m.date }}</td>
+              <td data-label="Gate" class="small">{{ m.gate }}</td>
+              <td data-label="Days remaining" class="small nowrap">{{ relative(m.iso) }}@if (daysUntil(m.iso) > 0) {<div class="xs muted">{{ workdaysUntil(m.iso) }} weekdays, break excluded</div>} @else {<div class="xs muted">Date passed</div>}</td>
+              <td data-label="Your update"><label class="row small"><input type="checkbox" class="check" [checked]="ticks()[m.no]" (change)="toggle(m.no)" />Reached</label></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="card-foot">The source gives dates only, no status, for milestones. {{ msReached() }} of 7 marked reached in this browser.</div>
+  </section>
+
+  <!-- Dependencies -->
+  <section class="stack">
+    <div><h2>Dependencies</h2><p class="sub muted small">The critical path, the slip rule, and what each story depends on and blocks.</p></div>
+    <div class="split">
+      <div class="card">
+        <div class="card-head flat"><div><h3>Critical path</h3><p class="sub">Evaluation sets → compliance sign-off (Jan 8) → screening agent</p></div></div>
+        <div class="card-body grid g-3">
+          <div class="card tint pad"><span class="num-circle navy">1</span><div class="strong small" style="margin-top: 6px">Evaluation sets</div><div class="xs muted">Sprint 0 · Nov 30 – Dec 11</div><div class="xs" style="margin-top: 4px"><span class="mono">S0-08</span> Eval sets (~100 emails 20+/source, 300 texts)</div></div>
+          <div class="card tint pad"><span class="num-circle navy">2</span><div class="strong small" style="margin-top: 6px">Compliance sign-off</div><div class="xs muted">Jan 8, 2027 · {{ relative('2027-01-08') }}</div><div class="xs" style="margin-top: 4px">Script, opt-out wording, summary format · <span class="mono">S0-10</span></div></div>
+          <div class="card tint pad"><span class="num-circle navy">3</span><div class="strong small" style="margin-top: 6px">Screening agent</div><div class="xs muted">Sprint 2 · Jan 11 – Jan 22</div><div class="row wrap gap-4" style="margin-top: 4px">@for (s of ['AI-03', 'AI-04', 'AI-05', 'AI-06']; track s) {<span class="code-tag">{{ s }}</span>}</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head flat"><div><h3>If the schedule runs late</h3><p class="sub">Slip rule from the release plan: AI-10 slips to Release 2 first, then AI-09.</p></div></div>
+        <div class="list-item"><span class="num-circle">1</span><div class="grow"><div class="small strong">AI-10 Photo quality pre-check</div><div class="xs muted">Could · Sprint 4 · Blocks AI-11 check items</div></div></div>
+        <div class="list-item"><span class="num-circle">2</span><div class="grow"><div class="small strong">AI-09 Classify post-tour replies</div><div class="xs muted">Should · Sprint 3 · Blocks AI-12</div></div></div>
+        <div class="card-foot"><span><strong>Note from ingest:</strong> AI-11 (Sprint 3) uses the AI-10 pre-check, but AI-10 is planned for Sprint 4 and only if legal approves.</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div><h3>Story dependencies</h3><p class="sub">Each story with what it depends on and what it blocks, in sprint order.</p></div>
+        <div class="seg">
+          <button [class.active]="depFilter() === 'all'" (click)="depFilter.set('all')">All stories <span class="n">13</span></button>
+          <button [class.active]="depFilter() === 'critical'" (click)="depFilter.set('critical')">Critical path <span class="n">4</span></button>
+          <button [class.active]="depFilter() === 'slip'" (click)="depFilter.set('slip')">Slip rule <span class="n">4</span></button>
+        </div>
+      </div>
+      @for (g of sprintGroups; track g.code) {
+        <div class="list-day eyebrow" style="padding: 8px 16px; background: var(--surface-2); border-bottom: 1px solid var(--border)">{{ g.label }} · {{ g.dates }} · {{ g.stories.length }} stories</div>
+        @for (s of g.stories; track s.id) {
+          @if (showDep(s.id)) {
+            <div class="dep-row">
+              <div class="row wrap gap-4 dep-col">@for (d of dep(s.id).deps; track d) {<span class="code-tag">{{ d }}</span>}</div>
+              <div class="dep-mid">
+                <div class="row wrap gap-4"><span class="code-tag">{{ s.id }}</span><strong class="small">{{ s.title }}</strong></div>
+                <div class="row wrap gap-4 xs"><span class="badge prio-{{ s.prio.toLowerCase() }}">{{ s.prio }}</span><span class="badge">To Do</span>@if (dep(s.id).note) {<span class="badge warn">{{ dep(s.id).note }}</span>}</div>
+              </div>
+              <div class="row wrap gap-4 dep-col"><span class="xs muted">Blocks</span>@for (b of dep(s.id).blocks; track b) {<span class="code-tag">{{ b }}</span>}</div>
+            </div>
+          }
+        }
+      }
+    </div>
+  </section>
+
+  <!-- Team -->
+  <section class="stack">
+    <div><h2>Team and ways of working</h2><p class="sub muted small">Roles, RACI, ceremonies and the definition of done.</p></div>
+    <div class="seg" style="align-self: flex-start">
+      <button [class.active]="teamTab() === 'team'" (click)="teamTab.set('team')">Team and RACI <span class="n">5</span></button>
+      <button [class.active]="teamTab() === 'ceremonies'" (click)="teamTab.set('ceremonies')">Ceremonies <span class="n">5</span></button>
+      <button [class.active]="teamTab() === 'dod'" (click)="teamTab.set('dod')">Definition of done <span class="n">4</span></button>
+    </div>
+    <div class="card">
+      @switch (teamTab()) {
+        @case ('team') {
+          <div class="table-wrap">
+            <table class="tbl stack-sm">
+              <thead><tr><th>Role</th><th>Headcount</th><th>Allocation</th><th>Focus</th><th>Accountable for</th><th>Responsible for</th></tr></thead>
+              <tbody>
+                @for (t of team; track t.role) {
+                  <tr>
+                    <td data-label="Role" class="strong">{{ t.role }}</td>
+                    <td data-label="Headcount">@if (t.count === 'Needs info') {<span class="badge warn">Needs info</span>} @else { {{ t.count }} }</td>
+                    <td data-label="Allocation">@if (t.alloc === 'Needs info') {<span class="badge warn">Needs info</span>} @else { {{ t.alloc }} }</td>
+                    <td data-label="Focus">@if (t.focus === 'Needs info') {<span class="badge warn">Needs info</span>} @else { {{ t.focus }} }</td>
+                    <td data-label="Accountable for" class="small">{{ t.accountable }}</td>
+                    <td data-label="Responsible for" class="small">{{ t.responsible }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <div class="card-foot">"Needs info" marks a cell the release plan leaves empty. Roles only: the source names no people.</div>
+        }
+        @case ('ceremonies') {
+          @for (c of ceremonies; track c[0]) {
+            <div class="list-item"><app-icon name="calendar" /><div class="grow"><div class="small strong">{{ c[0] }}</div><div class="xs muted">{{ c[1] }}</div></div></div>
+          }
+        }
+        @case ('dod') {
+          @for (d of dod; track d; let i = $index) {
+            <div class="list-item"><span class="num-circle">{{ i + 1 }}</span><span class="small">{{ d }}</span></div>
+          }
+        }
+      }
+    </div>
+  </section>
+</div>

@@ -1,0 +1,438 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h1>Dashboard</h1>
+      <p class="sub">Thu, Mar 4 · pilot day 4 of 12 · 10 decisions waiting on Maya, 21 across the team.</p>
+    </div>
+    <div class="seg">
+      <button [class.active]="scope() === 'me'" (click)="scope.set('me')">Maya <span class="n">10</span></button>
+      <button [class.active]="scope() === 'team'" (click)="scope.set('team')">Team <span class="n">21</span></button>
+    </div>
+  </div>
+
+  <!-- Needs you now -->
+  <section class="stack" style="gap: 8px">
+    <div class="section-title">
+      <div>
+        <h2 class="row">Needs you now <span class="badge count">10</span></h2>
+        <p class="sub">Decisions waiting on Maya, most urgent first. AI prepares; you decide.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head flat">
+        <div class="chips">
+          @for (f of filters; track f.key) {
+            <button class="chip" [class.active]="filter() === f.key" (click)="filter.set(f.key)">
+              {{ f.label }} <span class="n">{{ count(f.key) }}</span>
+            </button>
+          }
+        </div>
+      </div>
+      <div>
+        @for (d of decisions(); track $index) {
+          <div class="list-item responsive">
+            <span class="ico-box" [class.purple]="d.tone === 'purple'"><app-icon [name]="d.icon" /></span>
+            <div class="grow">
+              <div class="row wrap gap-4">
+                <span class="strong">{{ d.title }}</span>
+                <span class="badge demo">DEMO</span>
+                @for (t of d.tags; track t.text) {
+                  <span class="badge {{ t.tone }}" [class.mono]="t.mono">
+                    @if (t.icon) {
+                      <app-icon [name]="t.icon" [size]="11" />
+                    }
+                    {{ t.text }}
+                  </span>
+                }
+              </div>
+              <div class="meta">{{ d.meta }}</div>
+            </div>
+            <div class="row trail">
+              <span class="small muted nowrap">{{ d.when }}</span>
+              @if (d.secondary) {
+                <button class="btn ghost sm"><app-icon name="check" [size]="12" />{{ d.secondary }}</button>
+              }
+              <a class="btn sm" [class.primary]="d.kind === 'alert'" [routerLink]="d.link">
+                {{ d.action }} <app-icon name="arrow-right" [size]="12" />
+              </a>
+            </div>
+          </div>
+        } @empty {
+          <div class="empty">Nothing waiting here.</div>
+        }
+      </div>
+      <div class="card-foot">
+        <span>Order: alerts about today's tours, leads ready for review, self-tour requests, landlord drafts, the review queue, other alerts.</span>
+        <button class="btn ghost sm" (click)="showAll.set(!showAll())">
+          <app-icon [name]="showAll() ? 'chevron-down' : 'chevron-down'" [size]="12" />
+          {{ showAll() ? 'Show fewer' : 'Show all 10' }}
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pilot numbers -->
+  <section class="stack" style="gap: 8px">
+    <div>
+      <h2 class="row">Pilot numbers <span class="badge demo">DEMO</span></h2>
+      <p class="sub muted small">Pilot day 4 of 12, both agents. Demo values. Each card opens the records behind it.</p>
+    </div>
+    <div class="grid g-4">
+      <a class="card stat" routerLink="/leads">
+        <span class="t"><app-icon name="users" />New leads today <app-icon class="go" name="arrow-right" /></span>
+        <span class="big">3</span>
+        <span class="note"><span class="warn-text mono">2 need info</span> &nbsp;Yesterday 6</span>
+        <app-spark [values]="[6, 7, 6, 3]" />
+      </a>
+      <a class="card stat accent-warn" routerLink="/leads">
+        <span class="t"><app-icon name="zap" />Minutes to first text <app-icon class="go" name="arrow-right" /></span>
+        <span class="big">2.3<span class="u">min median</span></span>
+        <span class="note"><span class="ok-text mono">100% within 5 min</span> &nbsp;Target under 5 min</span>
+        <span class="note">2 not texted yet</span>
+        <app-spark [values]="[2.5, 2, 2.5, 2]" />
+      </a>
+      <a class="card stat" routerLink="/leads">
+        <span class="t"><app-icon name="clipboard-check" />Screening completion <app-icon class="go" name="arrow-right" /></span>
+        <span class="big">65%</span>
+        <span class="note"><span class="ok-text">↑ At or above target</span> &nbsp;Target 60%</span>
+        <span class="note">13 of 20 finished</span>
+        <app-spark [values]="[100, 84, 68, 65]" />
+      </a>
+      <a class="card stat accent-warn" routerLink="/tours">
+        <span class="t"><app-icon name="calendar" />Tours today <app-icon class="go" name="arrow-right" /></span>
+        <span class="big">2<span class="u">scheduled</span></span>
+        <span class="note"><span class="warn-text mono">2 flagged</span> &nbsp;1 after today · 2 awaiting approval</span>
+      </a>
+      <a class="card stat" routerLink="/applications">
+        <span class="t"><app-icon name="file" />Applications in progress <app-icon class="go" name="arrow-right" /></span>
+        <span class="big">5</span>
+        <span class="note">2 landlord drafts not sent</span>
+      </a>
+      <a class="card stat" routerLink="/controls">
+        <span class="t"><app-icon name="shield-check" />Opt-outs honored <app-icon class="go" name="arrow-right" /></span>
+        <span class="big">100%</span>
+        <span class="note"><span class="ok-text mono">0 texts after opt-out</span> &nbsp;Target 100% · 2 of 2</span>
+      </a>
+      <a class="card stat" routerLink="/review">
+        <span class="t"><app-icon name="pencil" />AI corrections rate <app-icon class="go" name="arrow-right" /></span>
+        <span class="big">6.5%</span>
+        <span class="note">24 of 371 AI outputs</span>
+        <app-spark [values]="[9, 8.2, 7.1, 6.5]" />
+      </a>
+      <a class="card stat" routerLink="/controls">
+        <span class="t"><app-icon name="dollar" />AI cost this month <app-icon class="go" name="arrow-right" /></span>
+        <span class="big">$9.57<span class="u">of $150 cap</span></span>
+        <span class="note">6% used · $0.44 per lead</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Tours + leads | activity -->
+  <section class="split">
+    <div class="stack">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Today's tours</h3>
+            <p class="sub">Thu, Mar 4 · 1 tour scheduled · 1 more upcoming</p>
+          </div>
+          <a class="btn ghost sm" routerLink="/tours">All tours <app-icon name="arrow-right" [size]="12" /></a>
+        </div>
+        @for (t of todayTours; track t.lead) {
+          <div class="list-item">
+            <span class="mono strong time">11:00 AM</span>
+            <div class="grow">
+              <div class="row wrap gap-4">
+                <span class="strong">{{ t.lead }}</span><span class="badge demo">DEMO</span>
+                <span class="badge warn"><app-icon name="clock" [size]="11" />Running late · about 10 min</span>
+              </div>
+              <div class="meta">{{ t.property }} · Agent tour with Maya</div>
+            </div>
+            <span class="badge info"><app-icon name="calendar" [size]="11" />Scheduled</span>
+          </div>
+        }
+        <div class="eyebrow sub-head">Coming up</div>
+        @for (t of upcomingTours; track t.lead) {
+          <div class="list-item">
+            <span class="time">
+              <span class="mono strong">2:00 PM</span>
+              <span class="xs muted">Fri, Mar 5</span>
+            </span>
+            <div class="grow">
+              <div class="row wrap gap-4"><span class="strong">{{ t.lead }}</span><span class="badge demo">DEMO</span></div>
+              <div class="meta">{{ t.property }} · Agent tour with Maya</div>
+            </div>
+            <span class="badge info"><app-icon name="calendar" [size]="11" />Scheduled</span>
+          </div>
+        }
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Newest leads</h3>
+            <p class="sub">Latest inquiries assigned to Maya, newest first, with stage and next step.</p>
+          </div>
+          <a class="btn ghost sm" routerLink="/leads">All leads <app-icon name="arrow-right" [size]="12" /></a>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl stack-sm">
+            <thead>
+              <tr><th>Lead</th><th>Property</th><th>Stage</th><th>Next step</th><th class="right">Received</th></tr>
+            </thead>
+            <tbody>
+              @for (l of newest; track l.id) {
+                <tr class="clickable" [routerLink]="['/leads', l.id]">
+                  <td data-label="Lead">
+                    <a [routerLink]="['/leads', l.id]">{{ l.name }}</a> <span class="badge demo">DEMO</span>
+                    <div class="xs muted row gap-4 wrap">
+                      {{ l.source }}
+                      @if (l.needsInfo) {
+                        <span class="badge warn"><app-icon name="warn" [size]="10" />Needs info</span>
+                      }
+                    </div>
+                  </td>
+                  <td data-label="Property">
+                    @if (l.propertyId) {
+                      {{ propertyName(l.propertyId) }}
+                    } @else {
+                      <span class="badge warn"><app-icon name="warn" [size]="10" />Needs property</span>
+                    }
+                  </td>
+                  <td data-label="Stage"><app-stage [stage]="l.stage" /></td>
+                  <td data-label="Next step">{{ l.next.text }}</td>
+                  <td data-label="Received" class="right mono nowrap">{{ l.last }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head flat">
+        <div>
+          <h3>Activity</h3>
+          <p class="sub">From the audit log, newest first. Both agents and the system.</p>
+        </div>
+        <a class="btn ghost sm" routerLink="/controls">Audit log <app-icon name="arrow-right" [size]="12" /></a>
+      </div>
+      <div style="padding: 4px 16px 0">
+        <div class="seg">
+          <button [class.active]="activityTab() === 'all'" (click)="activityTab.set('all')">All</button>
+          <button [class.active]="activityTab() === 'agents'" (click)="activityTab.set('agents')">Agents</button>
+          <button [class.active]="activityTab() === 'system'" (click)="activityTab.set('system')">System</button>
+          <button [class.active]="activityTab() === 'blocked'" (click)="activityTab.set('blocked')">Blocked <span class="n">2</span></button>
+        </div>
+      </div>
+      <ul class="timeline">
+        @for (a of activity(); track $index) {
+          <li>
+            <span class="ico-box sm" [class.blue]="a.tone === 'blue'" [class.grey]="a.tone === 'grey'"><app-icon [name]="a.icon" [size]="11" /></span>
+            <div>
+              <div class="what">{{ a.title }} · <a>{{ a.link }}</a></div>
+              <div class="when">
+                @if (a.actor === 'System') {
+                  <span class="badge ai"><app-icon name="sparkles" [size]="10" />System</span>
+                } @else {
+                  <span>{{ a.actor }}</span>
+                }
+                · {{ a.when }}
+              </div>
+              @if (a.detail) {
+                <div class="detail">{{ a.detail }}</div>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+      <div class="card-foot">
+        <span>Showing {{ activity().length }} of 81 audit entries</span>
+        <button class="btn ghost sm" (click)="activityMore.set(!activityMore())">
+          <app-icon name="chevron-down" [size]="12" />{{ activityMore() ? 'Show less' : 'Show more' }}
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Workflow at a glance -->
+  <section class="stack" style="gap: 8px">
+    <div>
+      <h2>Workflow at a glance</h2>
+      <p class="sub muted small">Records assigned to Maya. Each line opens its list.</p>
+    </div>
+    <div class="grid g-5">
+      @for (w of workflow; track w.title) {
+        <div class="card wf">
+          <a class="wf-head" [routerLink]="w.link">
+            <app-icon [name]="w.icon" [size]="15" /><h3>{{ w.title }}</h3><app-icon class="go" name="arrow-right" />
+          </a>
+          @for (r of w.rows; track r[0]) {
+            <a class="wf-row" [routerLink]="w.link">
+              <span>{{ r[0] }}</span>
+              @if (r[2]) {
+                <app-icon class="warn-ic" name="warn" [size]="12" />
+              }
+              <span class="mono strong n" [class.zero]="r[1] === 0">{{ r[1] }}</span>
+              <app-icon class="chev" name="chevron-right" [size]="12" />
+            </a>
+          }
+          @if (w.note) {
+            <div class="wf-note">{{ w.note }}</div>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- Pipeline and trends -->
+  <section class="stack" style="gap: 8px">
+    <div class="section-title">
+      <div>
+        <h2 class="row">Pipeline and trends <span class="badge demo">DEMO</span></h2>
+        <p class="sub">Demo values. The real result columns in the test plan are still empty.</p>
+      </div>
+      <div class="seg">
+        <button [class.active]="trendScope() === 'pilot'" (click)="trendScope.set('pilot')">Pilot</button>
+        <button [class.active]="trendScope() === 'uat'" (click)="trendScope.set('uat')">UAT + pilot</button>
+      </div>
+    </div>
+
+    <div class="split-even">
+      <div class="card">
+        <div class="card-head flat">
+          <div>
+            <h3>Pipeline by stage</h3>
+            <p class="sub">Leads in each stage right now. A snapshot, not a conversion rate. Select a stage to list its leads.</p>
+          </div>
+        </div>
+        <div class="card-body bars">
+          @for (p of pipeline; track p.stage) {
+            <a class="bar-row" routerLink="/leads">
+              <span>{{ p.stage }}</span>
+              <span class="track"><span class="fill" [class.grey]="p.out" [style.width.%]="(p.n / pipelineMax) * 100" style="display: block"></span></span>
+              <span class="val">{{ p.n }}</span>
+            </a>
+          }
+          <p class="xs muted" style="margin-top: 8px">Grey rows are leads that left the pipeline: closed, declined by an agent, or opted out.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head flat">
+          <div>
+            <h3>Leads by source</h3>
+            <p class="sub">28 leads in the tracker, by where the inquiry came from. Select a source to list its leads.</p>
+          </div>
+        </div>
+        <div class="card-body bars">
+          @for (s of sources; track s.source) {
+            <a class="bar-row" routerLink="/leads">
+              <span>{{ s.source }}</span>
+              <span class="track"><span class="fill" [style.width.%]="(s.n / sourceMax) * 100" style="display: block"></span></span>
+              <span class="val">{{ s.n }} <span class="faint xs">{{ s.pct }}%</span></span>
+            </a>
+          }
+          <div class="divider"></div>
+          <div class="row between"><span class="eyebrow">New leads per day</span><span class="xs muted">Pilot days</span></div>
+          <svg class="chart" viewBox="0 0 400 150" role="img" aria-label="New leads per day">
+            @for (g of [0, 5, 10]; track g) {
+              <line class="grid-line" x1="24" [attr.x2]="400" [attr.y1]="130 - g * 11" [attr.y2]="130 - g * 11" />
+              <text x="0" [attr.y]="134 - g * 11">{{ g }}</text>
+            }
+            @for (d of perDay; track d.day; let i = $index) {
+              <rect class="bar" [attr.x]="60 + i * 95" [attr.y]="130 - d.n * 11" width="18" [attr.height]="d.n * 11" rx="2" />
+              <text [attr.x]="69 + i * 95" [attr.y]="124 - d.n * 11" text-anchor="middle">{{ d.n }}</text>
+              <text [attr.x]="69 + i * 95" y="146" text-anchor="middle">{{ d.day }}</text>
+            }
+          </svg>
+        </div>
+        <div class="card-foot">Known listing senders are routed by rule; the classifier only reads unknown senders.</div>
+      </div>
+    </div>
+
+    <div class="split-even">
+      <div class="card">
+        <div class="card-head flat">
+          <div>
+            <h3>First-response time</h3>
+            <p class="sub">Median minutes from inquiry email to first text, per day. Pilot days. Today is a partial day.</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <svg class="chart" viewBox="0 0 400 150" role="img" aria-label="First-response time">
+            @for (g of [0, 3, 6]; track g) {
+              <line class="grid-line" x1="24" x2="400" [attr.y1]="y(g, 6)" [attr.y2]="y(g, 6)" />
+              <text x="0" [attr.y]="y(g, 6) + 4">{{ g }}</text>
+            }
+            <line class="target" x1="24" x2="400" [attr.y1]="y(5, 6)" [attr.y2]="y(5, 6)" />
+            <text x="34" [attr.y]="y(5, 6) - 5">Target: under 5 min</text>
+            <polyline class="line" [attr.points]="line(firstResponse, 6)" />
+            <circle class="dot" [attr.cx]="x(3, 4)" [attr.cy]="y(2, 6)" r="3" />
+            <text [attr.x]="x(3, 4) + 6" [attr.y]="y(2, 6) + 4">2</text>
+            @for (d of days; track d; let i = $index) {
+              <text [attr.x]="x(i, 4)" y="146" text-anchor="middle">{{ d }}</text>
+            }
+          </svg>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head flat">
+          <div>
+            <h3>Screening completion</h3>
+            <p class="sub">Running share of started screenings that finished, since Mar 1. Recent leads may still be answering.</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <svg class="chart" viewBox="0 0 400 150" role="img" aria-label="Screening completion">
+            @for (g of [0, 50, 100]; track g) {
+              <line class="grid-line" x1="30" x2="400" [attr.y1]="y(g, 100)" [attr.y2]="y(g, 100)" />
+              <text x="0" [attr.y]="y(g, 100) + 4">{{ g }}%</text>
+            }
+            <polygon class="area" [attr.points]="line(screening, 100, true)" />
+            <line class="target" x1="30" x2="400" [attr.y1]="y(60, 100)" [attr.y2]="y(60, 100)" />
+            <text x="34" [attr.y]="y(60, 100) - 5">Target 60%</text>
+            <polyline class="line" [attr.points]="line(screening, 100)" />
+            <circle class="dot" [attr.cx]="x(3, 4)" [attr.cy]="y(65, 100)" r="3" />
+            <text [attr.x]="x(3, 4) + 6" [attr.y]="y(65, 100) + 4">65%</text>
+            @for (d of days; track d; let i = $index) {
+              <text [attr.x]="x(i, 4)" y="146" text-anchor="middle">{{ d }}</text>
+            }
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Go / no-go -->
+  <section class="stack" style="gap: 8px">
+    <div class="section-title">
+      <div>
+        <h2 class="row">Pilot go/no-go tracker <span class="badge demo">DEMO</span></h2>
+        <p class="sub">Decision on Mar 12, 2027, in 8 days. People make the call; this strip only shows the measures. Demo values.</p>
+      </div>
+      <a class="btn ghost sm" routerLink="/project/quality">Pilot quality <app-icon name="arrow-right" [size]="12" /></a>
+    </div>
+    <div class="grid g-6">
+      <div class="card tint pad">
+        <div class="row between"><span class="small">Pilot day</span><span class="mono strong">4 of 12</span></div>
+        <div class="progress" style="margin: 8px 0"><div style="width: 33%"></div></div>
+        <p class="xs muted">Mar 1 to Mar 12 · 2 agents, 5 properties</p>
+        <p class="xs muted">Full go-live planned for Mar 15</p>
+      </div>
+      @for (g of goNoGo; track g.title) {
+        <div class="card pad gng">
+          <div class="row between wrap">
+            <span class="row small"><app-icon [name]="g.icon" />{{ g.title }}</span>
+            <span class="badge" [class.ok]="g.ok" [class.warn]="!g.ok">
+              <app-icon [name]="g.ok ? 'circle-check' : 'warn'" [size]="11" />{{ g.status }}
+            </span>
+          </div>
+          <div class="mono strong val">{{ g.value }}</div>
+          <p class="xs muted">{{ g.note }}</p>
+        </div>
+      }
+    </div>
+  </section>
+</div>

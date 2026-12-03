@@ -1,0 +1,100 @@
+.rollback {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  .rb-left,
+  .rb-right {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .rb-right {
+    border-left: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+}
+.steps {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+}
+@media (max-width: 760px) {
+  .rollback {
+    grid-template-columns: minmax(0, 1fr);
+    .rb-right {
+      border-left: 0;
+      border-top: 1px solid var(--border);
+    }
+  }
+}
+
+.epic-id {
+  color: var(--muted);
+  margin-right: 4px;
+}
+.story {
+  display: flex;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  align-items: flex-start;
+  &:last-child {
+    border-bottom: 0;
+  }
+  .grow {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .sw {
+    flex-shrink: 0;
+  }
+}
+.states {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-top: 8px;
+  .states-head {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+}
+.state-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+.svc {
+  padding: 14px 16px;
+  border-top: 1px solid var(--border);
+}
+.th {
+  width: 72px;
+  text-align: right;
+  flex-shrink: 0;
+}
+@media (max-width: 520px) {
+  .story {
+    flex-wrap: wrap;
+    .sw {
+      margin-left: auto;
+    }
+  }
+}

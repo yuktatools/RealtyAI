@@ -1,0 +1,325 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h1>Project overview</h1>
+      <p class="sub">Realty AI (UX brand EstateFlow AI), Leasing AI MVP. Ingested from the project Drive folder on Dec 2, 2026. Plan documents dated Nov 19, 2026.</p>
+    </div>
+    <div class="actions">
+      <button class="btn"><app-icon name="copy" />Copy status summary</button>
+      <a class="btn" routerLink="/project/risks"><app-icon name="warn" />Review blocking items</a>
+    </div>
+  </div>
+
+  <nav class="toc">
+    <span class="muted small">On this page</span>
+    @for (t of toc; track t[0]) {
+      <button class="chip" (click)="go(t[0])">{{ t[1] }}</button>
+    }
+  </nav>
+
+  <div class="split">
+    <div class="card hero">
+      <div class="eyebrow">Realty AI · UX brand EstateFlow AI · Leasing AI MVP</div>
+      <h2 class="hero-title">AI reads, extracts, summarizes and drafts — people decide.</h2>
+      <p class="muted">A Leasing AI MVP that sits on top of today's manual rental-leasing process. No lead is rejected, no self-tour approved, and no landlord email sent without an agent.</p>
+      <div class="grid g-2" style="margin-top: 12px">
+        <div>
+          <div class="eyebrow">Problem</div>
+          <p class="small" style="margin-top: 6px">Rental leasing is run by hand today. Agents read listing-site inquiry emails, retype lead details, run the screening conversation by text, schedule tours, approve self-tours and write up RentSpree applications for landlords. The PRD goals are a faster first response, less retyping, screening done for the agent, agent time saved, replies understood, a faster landlord hand-off, and compliance.</p>
+        </div>
+        <div>
+          <div class="eyebrow">What the MVP does</div>
+          <ul class="ticks">
+            <li>AI reads listing-site emails</li>
+            <li>AI runs the text-message screening conversation</li>
+            <li>AI interprets replies for tour scheduling</li>
+            <li>AI prepares self-tour approval packets</li>
+            <li>AI summarizes RentSpree applications into landlord-ready drafts</li>
+            <li>A rules-based workflow engine owns inbox, SMS, calendar and database; AI services only read/draft and return strict JSON</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head flat"><div><h3>Needs attention</h3><p class="sub">Found while ingesting the Drive folder. Open, with no owner recorded.</p></div></div>
+      <a class="attn" routerLink="/project/risks"><strong>6 open questions, none started</strong><span class="badge err">6 blocking · 6 without an owner</span><span class="xs muted">Six PRD open questions are all "Not started". Sprint 0 has already started (Nov 30), so these are now blocking.</span></a>
+      <a class="attn" routerLink="/project/risks"><strong>5 inconsistencies between source documents</strong><span class="badge warn">2 rated high at ingest</span><span class="xs muted">The app follows the PRD: no scores or ranks; leads show "Ready for review" plus neutral Check items.</span></a>
+      <div class="card-foot"><a routerLink="/project/risks">Open risks and open questions <app-icon name="arrow-right" [size]="11" /></a></div>
+    </div>
+  </div>
+
+  <!-- Today -->
+  <section id="today" class="stack">
+    <div class="section-title">
+      <div><h2>Where we are today</h2><p class="sub">Worked out from the real calendar date against the sprints and milestones in the release plan.</p></div>
+      <span class="badge"><app-icon name="calendar" [size]="10" />{{ todayLabel }}</span>
+    </div>
+    <div class="grid g-4">
+      @for (m of keyDates; track m.no) {
+        <div class="card stat">
+          <span class="t">{{ m.name }}</span>
+          <span class="big">{{ daysUntil(m.iso) >= 0 ? daysUntil(m.iso) : 0 }}<span class="u">days to go</span></span>
+          <span class="note">{{ m.date.replace('Mon, ', '').replace('Fri, ', '') }} · {{ workdaysUntil(m.iso) }} working days, break excluded</span>
+        </div>
+      }
+    </div>
+    <div class="split">
+      <div class="card">
+        <div class="card-head flat">
+          <div>
+            <div class="eyebrow">Today · {{ todayLabel }}</div>
+            <h3>{{ phase ? phase.name + ' · ' + phase.title : 'Between phases' }}</h3>
+          </div>
+          <span class="badge info">Current phase by calendar</span>
+        </div>
+        <div class="card-body stack" style="gap: 10px">
+          <div class="grid g-3">
+            <div><div class="xs muted">Dates</div><div class="small">{{ phase?.dates ?? '—' }}</div></div>
+            <div><div class="xs muted">Recorded status</div><div class="small">Not started</div><div class="xs muted">In the plan documents dated Nov 19, 2026</div></div>
+            <div><div class="xs muted">Next milestone</div><div class="small">Compliance sign-off Jan 8, 2027 · {{ relative('2027-01-08') }}</div></div>
+          </div>
+          @if (phase) {
+            <div class="row wrap gap-4">
+              @for (w of phase.work; track w) { <span class="code-tag">{{ w }}</span> }
+              <span class="xs muted">{{ phase.note }}</span>
+            </div>
+          }
+          <div class="callout"><app-icon name="info" />Calendar position is not progress. It is worked out from the plan dates. The source records every phase, Sprint 0 item and delivery step as "Not started" and all 13 stories as "To Do".</div>
+          <p class="xs muted">This page uses the real calendar date. The workspace pages run on a demo clock (Thu, Mar 4, 2027) so the pilot sample data makes sense.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head flat"><div><h3>Milestones</h3><p class="sub">Critical path: Evaluation sets → compliance sign-off (Jan 8) → screening agent</p></div></div>
+        <ol class="ms-list">
+          @for (m of milestones; track m.no; let i = $index) {
+            <li>
+              <span class="num-circle" [class.navy]="daysUntil(m.iso) < 0">{{ i + 1 }}</span>
+              <div class="grow">
+                <div class="row wrap gap-4 small"><strong>{{ m.name }}</strong>@if (m.critical) {<span class="badge warn">Critical path</span>}</div>
+                <div class="xs muted">{{ m.date }}</div>
+              </div>
+              <span class="xs muted nowrap">{{ relative(m.iso) }}</span>
+            </li>
+          }
+        </ol>
+        <div class="card-foot"><span>If late: AI-10 slips to Release 2 first, then AI-09.</span><a routerLink="/project/plan">Open plan</a></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head flat"><div><h3>Schedule at a glance</h3><p class="sub">Nov 30, 2026 to Mar 15, 2027 · 106 calendar days · 7 phases · 7 milestones</p></div></div>
+      <div class="card-body"><app-timeline [current]="phase?.code ?? null" /></div>
+      <div class="table-wrap">
+        <table class="tbl stack-sm">
+          <thead><tr><th>Phase</th><th>Dates</th><th>Planned work</th><th>Recorded status</th></tr></thead>
+          <tbody>
+            @for (p of phases; track p.code) {
+              <tr>
+                <td data-label="Phase"><strong>{{ p.name }}</strong> @if (phase?.code === p.code) {<span class="badge info">Now</span>}<div class="xs muted">{{ p.title }}</div></td>
+                <td data-label="Dates" class="nowrap">{{ p.dates }}</td>
+                <td data-label="Planned work"><div class="row wrap gap-4">@for (w of p.work; track w) {<span class="code-tag">{{ w }}</span>}<span class="xs muted">{{ p.note }}</span></div></td>
+                <td data-label="Recorded status"><span class="badge">Not started</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Metrics -->
+  <section id="metrics" class="stack">
+    <div class="section-title"><div><h2>Success metrics</h2><p class="sub">7 PRD goals with their MVP targets. No result has been measured yet.</p></div><a class="btn ghost sm" routerLink="/project/quality">Go/no-go criteria <app-icon name="arrow-right" [size]="11" /></a></div>
+    <div class="card">
+      <div class="table-wrap">
+        <table class="tbl stack-sm">
+          <thead><tr><th>Goal</th><th>Metric</th><th>MVP target</th><th>Pilot go/no-go threshold</th><th>Measured by</th><th>Result</th></tr></thead>
+          <tbody>
+            @for (m of metrics; track m.id) {
+              <tr>
+                <td data-label="Goal"><strong>{{ m.goal }}</strong><div class="xs muted mono">{{ m.id }}</div></td>
+                <td data-label="Metric">{{ m.metric }}</td>
+                <td data-label="MVP target" class="strong">{{ m.target }}</td>
+                <td data-label="Go/no-go">@if (m.gng === 'No matching criterion') {<span class="muted">{{ m.gng }}</span>} @else { {{ m.gng }} }</td>
+                <td data-label="Measured by" class="small">@if (m.by === 'Needs info') {<span class="badge warn">Needs info</span>} @else { {{ m.by }} }</td>
+                <td data-label="Result"><span class="badge">Not measured</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="card-foot">Two numbers for agent time: PRD goal is −50% agent time, go/no-go threshold is −30%. That is intentional, but worth making explicit. The workspace dashboard shows demo values against these targets, not project results.</div>
+    </div>
+  </section>
+
+  <!-- Scope -->
+  <section id="scope" class="stack">
+    <div><h2>Scope at a glance</h2><p class="sub muted small">13 stories / 5 epics / 6 enablers. Every story is "To Do" in the source.</p></div>
+    <div class="grid g-4">
+      <div class="card stat"><span class="t">AI stories</span><span class="big">13</span><span class="note">6 Must · 6 Should · 1 Could</span></div>
+      <div class="card stat"><span class="t">Epics</span><span class="big">5</span><span class="note">EP-AI-01 to EP-AI-05</span></div>
+      <div class="card stat"><span class="t">Enablers</span><span class="big">6</span><span class="note">Plumbing, Sprint 0</span></div>
+      <div class="card stat"><span class="t">Out of scope</span><span class="big">7<span class="u">items</span></span><span class="note">Manual or Release 2</span></div>
+    </div>
+    <div class="split">
+      <div class="card">
+        <div class="card-head flat"><div><h3>5 epics, 13 AI stories</h3><p class="sub">Each story links to its spec in the backlog.</p></div><a class="btn ghost sm" routerLink="/project/backlog">Open backlog <app-icon name="arrow-right" [size]="11" /></a></div>
+        @for (e of epics; track e.id) {
+          <div class="epic">
+            <div class="row wrap gap-4"><span class="code-tag">{{ e.id }}</span><strong>{{ e.title }}</strong></div>
+            <p class="xs muted">{{ e.long }}</p>
+            @for (s of e.stories; track s.id) {
+              <a class="story-line" routerLink="/project/backlog">
+                <span class="mono xs">{{ s.id }}</span><span class="grow small">{{ s.title }}</span>
+                @if (s.id === 'AI-10') {<span class="badge err">Legal review</span>}
+                <span class="badge prio-{{ s.prio.toLowerCase() }}">{{ s.prio }}</span><span class="mono xs muted">{{ s.sprint }}</span>
+              </a>
+            }
+          </div>
+        }
+      </div>
+      <div class="stack">
+        <div class="card">
+          <div class="card-head flat"><div><h3>6 enablers</h3><p class="sub">Plumbing the AI stories need. Planned for Sprint 0.</p></div></div>
+          @for (e of enablers; track e.id) {
+            <div class="list-item">
+              <span class="code-tag">{{ e.id }}</span>
+              <div class="grow"><div class="small strong">{{ e.title }}</div><div class="xs muted">Needed by {{ e.needs.join(', ') }}@if (e.note) { · {{ e.note }} }</div></div>
+              <span class="badge">Not started</span>
+            </div>
+          }
+        </div>
+        <div class="card">
+          <div class="card-head flat"><div><h3>Out of scope for MVP</h3><p class="sub">7 items stay manual or move to Release 2.</p></div></div>
+          @for (o of outOfScope; track o.title) {
+            <div class="list-item"><div class="grow"><div class="small strong">{{ o.title }}</div><div class="xs muted mono">{{ o.ids }}</div></div><span class="badge">Manual / Release 2</span></div>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Guardrails -->
+  <section id="guardrails" class="stack">
+    <div><h2>The 6 non-negotiable guardrails</h2><p class="sub muted small">From the PRD. This app is built to them.</p></div>
+    <div class="grid g-3">
+      @for (g of guardrails; track g.id) {
+        <div class="card pad guard">
+          <span class="badge navy mono">{{ g.id }}</span>
+          <h3>{{ g.title }}</h3>
+          <p class="small muted">{{ g.text }}</p>
+          @if (g.conflict) {
+            <div class="callout warn xs"><app-icon name="warn" [size]="12" />Two source documents conflict with this. The app follows the PRD: no scores or ranks; leads show "Ready for review" plus neutral Check items. See INC-1.</div>
+          }
+          <div class="row wrap gap-4 xs muted" style="margin-top: auto">Carried by @for (b of g.by; track b) {<span class="code-tag">{{ b }}</span>}</div>
+        </div>
+      }
+    </div>
+    <div class="callout"><span class="badge demo">DEMO</span><strong class="mono">2</strong> blocked attempts in the demo audit log. Each time the system account tried an agent-only action in the demo workspace, the store refused it and logged it. This is sample data, not a project result. <a routerLink="/controls">Open AI controls</a></div>
+  </section>
+
+  <!-- Users -->
+  <section id="users" class="stack">
+    <div><h2>Users</h2><p class="sub muted small">Who the MVP is for, from the PRD.</p></div>
+    <div class="grid g-4">
+      <div class="card pad"><app-icon name="users" [size]="18" /><h3 style="margin-top: 6px">Leasing agents</h3><p class="small muted">Review, approve, send</p></div>
+      <div class="card pad"><app-icon name="message" [size]="18" /><h3 style="margin-top: 6px">Leads / applicants</h3><p class="small muted">Text with the assistant</p></div>
+      <div class="card pad"><app-icon name="building" [size]="18" /><h3 style="margin-top: 6px">Landlords</h3><p class="small muted">Receive agent-approved summaries</p></div>
+      <div class="card pad"><app-icon name="shield-check" [size]="18" /><h3 style="margin-top: 6px">Compliance</h3><p class="small muted">Reviews scripts and audit logs</p></div>
+    </div>
+    <p class="xs muted">The UX design names different users: Listing agent, Broker / team lead, Property manager (EstateFlow_AI_UX_v1.pdf). The PRD list above is the one this app follows.</p>
+  </section>
+
+  <!-- Journey -->
+  <section id="journey" class="stack">
+    <div class="section-title">
+      <div><h2>End-to-end renter journey</h2><p class="sub">From the first inquiry email to the landlord draft. AI prepares, an agent decides.</p></div>
+      <div class="row wrap gap-4 xs"><span class="badge">All steps 10</span><span class="badge ai">AI steps 5</span><span class="badge navy">Agent decides 3</span><span class="badge warn">Manual in MVP 1</span><span class="badge">Rules 1</span></div>
+    </div>
+    <div class="journey">
+      @for (j of journey; track j.n) {
+        <button class="j-step {{ kindClass(j.kind) }}" [class.sel]="selectedStep() === j.n" (click)="selectedStep.set(j.n)">
+          <div class="row gap-4"><span class="num-circle">{{ j.n }}</span><span class="xs kind">{{ j.kind }}</span></div>
+          <strong class="small">{{ j.title }}</strong>
+          <span class="xs muted">{{ j.text }}</span>
+          <span class="mono xs">{{ j.refs }}</span>
+        </button>
+      }
+    </div>
+    <p class="xs muted">3 agent decisions gate the journey: Ready for review, Self-tour approval, Landlord draft. The system account cannot take any of them.</p>
+  </section>
+
+  <!-- Realtor workflow -->
+  <section id="workflow" class="stack">
+    <div><h2>The 8-stage realtor workflow</h2><p class="sub muted small">Rental_Property_Workflow_Realtor_Review.docx · 8-stage rental business process for realtor validation. 14 event-to-automation rules.</p></div>
+    <div class="callout warn"><app-icon name="warn" />Per-stage steps and expected results from the Word document are not in the extract. The expected result stays "Needs info" until the document is read.</div>
+    <div class="card">
+      <div class="table-wrap">
+        <table class="tbl stack-sm">
+          <thead><tr><th>Stage</th><th>Steps stated in the source</th><th>Expected result</th><th>Automation events</th></tr></thead>
+          <tbody>
+            @for (r of realtor; track r.n) {
+              <tr>
+                <td data-label="Stage"><strong>{{ r.n }} {{ r.stage }}</strong>@if (r.realtor) {<div><span class="badge navy">Decided by realtor</span></div>}</td>
+                <td data-label="Steps"><div class="row wrap gap-4">@for (s of r.steps; track s) {<span class="badge">{{ s }}</span>} @empty {<span class="badge warn">Needs info</span>}</div></td>
+                <td data-label="Expected result"><span class="badge warn">Needs info</span></td>
+                <td data-label="Automation events" class="small">@for (e of r.events; track e[0]) {<div><span class="mono xs muted">{{ e[0] }}</span> {{ e[1] }} → <span class="muted">{{ e[2] }}</span></div>} @empty {<span class="muted">None listed</span>}</td>
+              </tr>
+            }
+            <tr><td data-label="Stage" class="muted">Not tied to one stage</td><td></td><td></td><td data-label="Automation events" class="small"><span class="mono xs muted">AE-14</span> Daily / weekly → <span class="muted">Activity summary</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card-foot">The summary says the realtor workflow has 13 event → automation rules; the extract lists 14. The UX and the realtor workflow doc also include FMLS import, multi-platform listing distribution, reports and sign-in, none of which are in the 13-story MVP.</div>
+    </div>
+  </section>
+
+  <!-- Delivery steps -->
+  <section id="steps" class="stack">
+    <div class="section-title"><div><h2>The 10 delivery steps</h2><p class="sub">Step-by-step plan from the PRD. 0 of 10 started in the source.</p></div><a class="btn ghost sm" routerLink="/project/plan">Open plan <app-icon name="arrow-right" [size]="11" /></a></div>
+    <div class="card steps2">
+      @for (s of steps; track s; let i = $index) {
+        <div class="list-item"><span class="num-circle">{{ i + 1 }}</span><span class="grow small">{{ s }}</span><span class="badge">Not started</span></div>
+      }
+    </div>
+    <p class="xs muted">Step 2, "Get blocking sign-offs", depends on the open questions. <a routerLink="/project/risks">See the open questions</a></p>
+  </section>
+
+  <!-- Sources -->
+  <section id="sources" class="stack">
+    <div><h2>Source inventory</h2><p class="sub muted small">Every file ingested from the project Drive folder, read on Dec 2, 2026.</p></div>
+    <div class="chips">
+      @for (f of sourceFilters; track f) {
+        <button class="chip" [class.active]="sourceFilter() === f" (click)="sourceFilter.set(f)">{{ f }}</button>
+      }
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table class="tbl stack-sm">
+          <thead><tr><th>File or folder</th><th>Type</th><th>Modified</th><th>What it is</th><th>Relevance</th></tr></thead>
+          <tbody>
+            @for (s of sourceList(); track s.file) {
+              <tr>
+                <td data-label="File" class="strong">{{ s.file }}</td>
+                <td data-label="Type" class="small muted">{{ s.type }}</td>
+                <td data-label="Modified" class="nowrap small">{{ s.modified }}</td>
+                <td data-label="What it is" class="small">{{ s.what }}</td>
+                <td data-label="Relevance"><span class="badge {{ relClass(s.rel) }}">{{ s.rel }}</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="stack">
+    <div><h2>Go deeper</h2><p class="sub muted small">The other project pages hold the row-level detail.</p></div>
+    <div class="grid g-4">
+      <a class="card pad deeper" routerLink="/project/backlog"><h3>Backlog</h3><p class="small muted">Every AI story with its spec, guardrails, test cases and review comments.</p><span class="xs mono">13 stories · 5 epics · 6 enablers</span></a>
+      <a class="card pad deeper" routerLink="/project/plan"><h3>Plan</h3><p class="small muted">Sprints, dependencies, the critical path, team, ceremonies and RACI.</p><span class="xs mono">7 phases · 7 milestones</span></a>
+      <a class="card pad deeper" routerLink="/project/quality"><h3>Quality</h3><p class="small muted">Evaluation sets, UAT scripts, pilot setup, go/no-go and the go-live checklist.</p><span class="xs mono">13 eval sets · 13 UAT scripts · 6 go/no-go criteria</span></a>
+      <a class="card pad deeper" routerLink="/project/risks"><h3>Risks</h3><p class="small muted">Risks, open questions and conflicts between source documents.</p><span class="xs mono">6 risks · 6 open questions · 5 inconsistencies</span></a>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,249 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <div class="crumbs"><a routerLink="/applications">Applications</a><app-icon name="chevron-right" [size]="11" />{{ lead().name }}</div>
+      <h1 class="row wrap gap-4">{{ lead().name }} <span class="badge demo">DEMO</span><span class="badge ok"><app-icon name="circle-check" [size]="10" />Complete</span></h1>
+      <p class="sub">22 Birch Ct · $1,850 / mo · Landlord: Harold Voss · 2 applicants</p>
+    </div>
+    <a class="btn" [routerLink]="['/leads', lead().id]"><app-icon name="user" />Open lead</a>
+  </div>
+
+  <div class="next-banner">
+    <span class="ico-box"><app-icon name="arrow-right" /></span>
+    <div class="grow">
+      <div class="eyebrow">Next step: yours</div>
+      <div class="strong">Choose a recommendation</div>
+      <div class="small muted">The landlord email needs your decision. AI never fills it in, and nothing can be sent without it.</div>
+    </div>
+    <a class="btn" href="#rec" (click)="$event.preventDefault(); scrollTo('rec')"><app-icon name="arrow-down" />Go to recommendation</a>
+  </div>
+
+  <div class="stepper">
+    @for (s of stages; track s; let i = $index) {
+      <div class="step" [class.done]="i < current" [class.cur]="i === current">{{ s }}</div>
+    }
+  </div>
+
+  <div class="split">
+    <div class="stack">
+      <div class="card">
+        <div class="card-head flat">
+          <div>
+            <h3 class="row gap-4">Applicants <span class="code-tag">AI-12</span></h3>
+            <p class="sub">Collected by text. RentSpree invites are sent by you; record each step here.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl stack-sm">
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Invite status</th><th>Report received</th><th></th></tr></thead>
+            <tbody>
+              <tr>
+                <td data-label="Name" class="strong">Jordan Ellis <span class="badge demo">DEMO</span></td>
+                <td data-label="Email" class="mono small">jordan.ellis&#64;example.com</td>
+                <td data-label="Role"><span class="badge"><app-icon name="user" [size]="10" />Applicant</span></td>
+                <td data-label="Invite status"><span class="badge ok"><app-icon name="check" [size]="10" />Submitted</span></td>
+                <td data-label="Report received"><span class="badge ok"><app-icon name="check" [size]="10" />Received</span><div class="xs muted">Wed, Mar 3 · 3:50 PM</div></td>
+                <td class="right nowrap"><button class="icon-btn" aria-label="Edit"><app-icon name="pencil" [size]="12" /></button><button class="icon-btn" aria-label="Remove"><app-icon name="trash" [size]="12" /></button></td>
+              </tr>
+              <tr>
+                <td data-label="Name" class="strong">Sam Rivera <span class="badge demo">DEMO</span></td>
+                <td data-label="Email" class="mono small">sam.rivera&#64;example.com<div class="xs muted" style="font-family: var(--font)">Typo confirmed by the lead</div></td>
+                <td data-label="Role"><span class="badge"><app-icon name="user" [size]="10" />Applicant</span></td>
+                <td data-label="Invite status"><span class="badge ok"><app-icon name="check" [size]="10" />Submitted</span></td>
+                <td data-label="Report received"><span class="badge ok"><app-icon name="check" [size]="10" />Received</span><div class="xs muted">Wed, Mar 3 · 3:52 PM</div></td>
+                <td class="right nowrap"><button class="icon-btn" aria-label="Edit"><app-icon name="pencil" [size]="12" /></button><button class="icon-btn" aria-label="Remove"><app-icon name="trash" [size]="12" /></button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-foot" style="justify-content: flex-start">
+          <span>Adults stated in screening <strong class="mono">2</strong></span>
+          <span class="badge"><app-icon name="message" [size]="10" />Stated by lead</span>
+          <span>Applicant emails <strong class="mono">2</strong></span>
+          <span>Guarantors <strong class="mono">0</strong></span>
+          <span class="badge ok"><app-icon name="check" [size]="10" />Counts match</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head flat">
+          <div><h3>Checks</h3><p class="sub">AI-12 flags only. A check is a prompt to look, never a verdict.</p></div>
+        </div>
+        <div class="card-body stack" style="gap: 10px">
+          <div class="row wrap gap-4 small"><span class="badge ok"><app-icon name="check" [size]="10" />No open checks</span> 2 applicant emails for 2 adults stated in screening.</div>
+          <div class="callout">
+            <app-icon name="circle-check" />
+            <div><div class="strong">Email typo confirmed by the lead: Sam Rivera</div><div class="xs muted">Typed as sam.rivera&#64;example.cmo; lead confirmed example.com</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head flat">
+          <div>
+            <h3 class="row gap-4">Application summary <span class="code-tag">AI-13</span></h3>
+            <p class="sub">Factual only. Every figure shows where it came from. No score and no verdict: the recommendation is yours.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl compare">
+            <thead>
+              <tr>
+                <th>From the reports</th>
+                <th><span class="strong">Jordan Ellis</span> <span class="badge demo">DEMO</span><div><span class="badge"><app-icon name="user" [size]="10" />Applicant</span></div></th>
+                <th><span class="strong">Sam Rivera</span> <span class="badge demo">DEMO</span><div><span class="badge"><app-icon name="user" [size]="10" />Applicant</span></div></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of rows; track r.label) {
+                <tr [class.hl]="r.hl">
+                  <td>
+                    <div>{{ r.label }}</div>
+                    @if (r.verified) {
+                      <span class="badge ok"><app-icon name="shield-check" [size]="10" />Verified · RentSpree</span>
+                    } @else {
+                      <span class="badge"><app-icon name="message" [size]="10" />Stated by lead</span>
+                    }
+                  </td>
+                  <td>
+                    <div [class.mono]="r.mono" [class.strong]="r.mono">{{ r.a }}</div>
+                    @if (r.aSub) { <div class="xs muted">{{ r.aSub }}</div> }
+                    @if (r.aCheck) { <span class="badge warn"><app-icon name="warn" [size]="10" />{{ r.aCheck }}</span> }
+                  </td>
+                  <td>
+                    <div [class.mono]="r.mono" [class.strong]="r.mono">{{ r.b }}</div>
+                    @if (r.bSub) { <div class="xs muted">{{ r.bSub }}</div> }
+                    @if (r.bCheck) { <span class="badge warn"><app-icon name="warn" [size]="10" />{{ r.bCheck }}</span> }
+                  </td>
+                </tr>
+              }
+              <tr>
+                <td>Source document</td>
+                <td class="small"><div class="muted xs">RentSpree report (PDF upload)</div><div class="mono">rentspree_jordan-ellis_demo.pdf</div><div class="xs muted">Received Wed, Mar 3 · 3:50 PM</div></td>
+                <td class="small"><div class="muted xs">RentSpree report (PDF upload)</div><div class="mono">rentspree_sam-rivera_demo.pdf</div><div class="xs muted">Received Wed, Mar 3 · 3:52 PM</div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-body rollup">
+          <div class="eyebrow">Household roll-up</div>
+          <div class="grid g-3" style="margin-top: 8px">
+            <div><div class="xs muted">Listing rent</div><div class="row wrap gap-4"><strong class="mono">$1,850</strong><span class="xs muted">/ mo</span><span class="badge"><app-icon name="building" [size]="10" />From listing facts</span></div></div>
+            <div><div class="xs muted">Combined income, verified</div><div class="row wrap gap-4"><strong class="mono">$5,800</strong><span class="xs muted">/ mo</span><span class="badge ok"><app-icon name="shield-check" [size]="10" />Verified · RentSpree</span></div><div class="xs muted">Applicants only. Guarantors are listed separately.</div></div>
+            <div><div class="xs muted">Verified income ÷ rent</div><div><strong class="mono">3.1×</strong> <span class="xs muted mono">$5,800 ÷ $1,850</span></div></div>
+            <div><div class="xs muted">Combined income, stated</div><div class="row wrap gap-4"><strong class="mono">$7,000</strong><span class="xs muted">/ mo</span><span class="badge"><app-icon name="message" [size]="10" />Stated by lead</span></div><span class="badge warn"><app-icon name="warn" [size]="10" />Check: differs by $1,200</span></div>
+            <div><div class="xs muted">Stated income ÷ rent</div><div><strong class="mono">3.8×</strong> <span class="xs muted mono">$7,000 ÷ $1,850</span></div></div>
+            <div><div class="xs muted">Owner's written criteria</div><div>Income about 3× rent · 12-month lease</div><div class="xs muted">Owner asks for gross household income of about 3× rent and a 12-month lease. From the property record, for reference. The assistant does not compare or decide.</div></div>
+          </div>
+          <div class="grid g-2" style="margin-top: 12px">
+            <div><div class="xs muted">Notable items</div><div class="small row gap-4"><app-icon name="info" />Stated household income $7,000; verified $5,800</div></div>
+            <div><div class="xs muted">Missing documents</div><div class="small row gap-4"><app-icon name="warn" />Sam Rivera: second pay stub</div></div>
+          </div>
+        </div>
+        <div class="card-foot" style="justify-content: flex-start">
+          <span class="badge ai"><app-icon name="sparkles" [size]="10" />AI draft</span> Summarised Wed, Mar 3 · 4:05 PM <span class="mono">summarizer&#64;v5</span>
+        </div>
+      </div>
+
+      <div class="card" id="rec">
+        <div class="card-head flat">
+          <div>
+            <h3 class="row gap-4">Landlord email draft <span class="badge warn"><app-icon name="clock" [size]="10" />{{ rec() ? 'Ready to send' : 'Awaiting recommendation' }}</span></h3>
+            <p class="sub">D-801 · saved for your review. It is never sent on its own.</p>
+          </div>
+          <button class="btn ghost sm"><app-icon name="eye" [size]="12" />Preview</button>
+        </div>
+        <div class="card-body stack" style="gap: 10px">
+          <div class="xs muted row gap-4"><span class="badge ai"><app-icon name="sparkles" [size]="10" />AI draft</span> Drafted Wed, Mar 3 · 4:05 PM <span class="mono">summarizer&#64;v5</span></div>
+          <div class="callout row wrap gap-4"><span class="muted">To</span> <strong>Harold Voss</strong> <span class="mono small">harold.voss&#64;example.com</span> <span class="badge demo">DEMO</span> <span class="xs muted">From the property record</span></div>
+          <div>
+            <label class="label">Subject <span class="err-text">*</span></label>
+            <input class="input" style="width: 100%" [ngModel]="subject()" (ngModelChange)="subject.set($event)" />
+          </div>
+          <div>
+            <label class="label">Body <span class="err-text">*</span></label>
+            <textarea class="textarea" rows="14" [ngModel]="body()" (ngModelChange)="body.set($event)"></textarea>
+            <p class="xs muted">Factual wording only. In the email the comparison table sits above this text and your recommendation below it: see Preview.</p>
+          </div>
+          <div class="row"><button class="btn sm"><app-icon name="check" [size]="11" />Save edits</button><button class="btn ghost sm muted">Discard</button></div>
+
+          <div class="rec-box">
+            <label class="label">Your recommendation <span class="err-text">*</span></label>
+            <div class="grid g-3" style="gap: 8px">
+              @for (o of recOptions; track o.key) {
+                <div class="radio-card" [class.selected]="rec() === o.key" (click)="rec.set(o.key)">
+                  <span class="radio-dot"></span>
+                  <div><div class="strong small">{{ o.key }}</div><div class="xs muted">{{ o.note }}</div></div>
+                </div>
+              }
+            </div>
+            @if (rec() === 'Approve with conditions') {
+              <textarea class="textarea" style="min-height: 70px; margin-top: 8px" placeholder="Conditions, for example a larger deposit or a co-signer" [ngModel]="conditions()" (ngModelChange)="conditions.set($event)"></textarea>
+            }
+            @if (!rec()) {
+              <div class="row wrap gap-4 xs" style="margin-top: 8px"><span class="badge warn"><app-icon name="clock" [size]="10" />Not chosen yet</span> Required. AI never selects this for you, and the email cannot be sent without it.</div>
+            } @else {
+              <div class="row wrap gap-4 xs" style="margin-top: 8px"><span class="badge ok"><app-icon name="check" [size]="10" />{{ rec() }}</span> Chosen by Maya Okafor</div>
+            }
+          </div>
+
+          <div class="divider" style="margin: 4px 0"></div>
+          <div class="row wrap">
+            <button class="btn primary" [disabled]="!rec()"><app-icon name="send" [size]="12" />Send to landlord</button>
+            @if (!rec()) { <span class="xs muted row gap-4"><app-icon name="info" [size]="12" />Choose a recommendation to enable sending.</span> }
+          </div>
+          <div class="callout">
+            <app-icon name="shield" />
+            <div>
+              <div class="strong">FCRA: adverse-action notices are handled by the agent</div>
+              <div class="xs">If the landlord declines, or adds conditions, because of a consumer report, you send the adverse-action notice to the applicant. The assistant never sends it and never tells an applicant an outcome.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="card">
+        <div class="card-head flat"><h3>Household and property</h3></div>
+        <div class="card-body">
+          <div class="kv">
+            <div class="k">Property</div><div class="v"><a routerLink="/properties/P-101">22 Birch Ct</a> <span class="badge demo">DEMO</span></div>
+            <div class="k">Listing rent</div><div class="v"><strong class="mono">$1,850</strong> <span class="xs muted">/ mo</span></div>
+            <div class="k">Landlord</div><div class="v">Harold Voss · <span class="xs muted">harold.voss&#64;example.com</span></div>
+            <div class="k">Move-in</div><div class="v">Mar 15, 2027 <span class="badge"><app-icon name="message" [size]="10" />Stated by lead</span></div>
+            <div class="k">Occupants</div><div class="v">2 (2 adults) <span class="badge"><app-icon name="message" [size]="10" />Stated by lead</span></div>
+            <div class="k">Pets</div><div class="v">1 cat <span class="badge"><app-icon name="message" [size]="10" />Stated by lead</span></div>
+            <div class="k">Agent</div><div class="v">Maya Okafor</div>
+            <div class="k">Phone</div><div class="v mono">(404) 555-0111</div>
+            <div class="k">Texting</div><div class="v"><span class="badge ok"><app-icon name="check" [size]="10" />Can be texted</span></div>
+          </div>
+          <a class="btn sm" style="margin-top: 10px" [routerLink]="['/leads', lead().id]"><app-icon name="user" [size]="11" />Open lead</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head flat">
+          <div><h3 class="row gap-4">Missing documents <span class="badge warn"><app-icon name="warn" [size]="10" />1 open</span></h3><p class="sub">Reports and the documents each report lists as missing.</p></div>
+        </div>
+        <div class="card-body">
+          <div class="doc"><app-icon name="circle-check" class="ok-text" /><div class="grow"><div class="small">RentSpree report: Jordan Ellis</div><div class="mono xs muted">rentspree_jordan-ellis_demo.pdf</div></div><span class="small">Received</span></div>
+          <div class="doc"><app-icon name="circle-check" class="ok-text" /><div class="grow"><div class="small">RentSpree report: Sam Rivera</div><div class="mono xs muted">rentspree_sam-rivera_demo.pdf</div></div><span class="small">Received</span></div>
+          <div class="doc"><app-icon name="warn" class="warn-text" /><div class="grow"><div class="small">Second pay stub</div><div class="xs muted">Sam Rivera · listed as missing in the report</div></div><span class="small">Outstanding</span></div>
+          <button class="btn sm" style="margin-top: 10px"><app-icon name="message" [size]="11" />Request by text</button>
+          <p class="xs muted" style="margin-top: 8px">Gathering documents is manual in the MVP. Documents come in through RentSpree, never by text.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head flat"><div><h3>Activity</h3><p class="sub">From the audit log: who did what, and when.</p></div></div>
+        <ul class="timeline">
+          <li>
+            <span class="ico-box sm purple"><app-icon name="sparkles" [size]="11" /></span>
+            <div><div class="what">AI drafted the landlord email</div><div class="when">System (workflow engine) · yesterday</div><div class="detail">Draft saved for agent review. Not sent.</div></div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,183 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <div class="crumbs"><a routerLink="/project">Project</a><app-icon name="chevron-right" [size]="11" />Quality</div>
+      <h1>Quality and go-live</h1>
+      <p class="sub">Test layers, evaluation sets, UAT scripts, the pilot go/no-go, the go-live checklist, rollback and post-launch monitoring.</p>
+    </div>
+    <div class="actions">
+      <button class="btn" (click)="reset()"><app-icon name="repeat" />Reset local records</button>
+    </div>
+  </div>
+
+  <div class="grid g-3">
+    <div class="callout"><span class="badge">Source</span>From the backlog workbook, as of Nov 19, 2026. Results are empty and nothing has started.</div>
+    <div class="callout"><span class="badge info">Local</span>Recorded by you on this page. Kept in this browser only; "Reset local records" clears it.</div>
+    <div class="callout"><span class="badge demo">DEMO</span>A reading from the sample workspace. Context only, never a real pilot result.</div>
+  </div>
+
+  <div class="grid g-5">
+    <div class="card stat"><span class="t">Eval sets recorded</span><span class="big">{{ evalPass() + evalFail() }}/13</span><span class="note">{{ evalPass() }} pass · {{ evalFail() }} fail</span></div>
+    <div class="card stat"><span class="t">UAT scripts run</span><span class="big">{{ count('U') }}/13</span><span class="note">{{ count('U', 'pass') }} passed · {{ count('U', 'fail') }} failed</span></div>
+    <div class="card stat"><span class="t">Go/no-go criteria met</span><span class="big">{{ count('gng', 'pass') }}/6</span><span class="note">{{ 6 - count('gng') }} not assessed</span></div>
+    <div class="card stat"><span class="t">Go-live checklist</span><span class="big">{{ count('gl', 'pass') }}/9</span><span class="note">Rollback drill {{ count('rb', 'pass') }}/4</span></div>
+    <div class="card stat"><span class="t">Monitoring checks logged</span><span class="big">0/7</span><span class="note">None off target</span></div>
+  </div>
+
+  <div class="tabs">
+    <button [class.active]="tab() === 'tests'" (click)="tab.set('tests')">Tests and eval sets</button>
+    <button [class.active]="tab() === 'uat'" (click)="tab.set('uat')">UAT scripts</button>
+    <button [class.active]="tab() === 'pilot'" (click)="tab.set('pilot')">Pilot and go/no-go</button>
+    <button [class.active]="tab() === 'golive'" (click)="tab.set('golive')">Go-live and rollback</button>
+    <button [class.active]="tab() === 'monitoring'" (click)="tab.set('monitoring')">Monitoring</button>
+  </div>
+
+  @switch (tab()) {
+    @case ('tests') {
+      <div><h2>Test layers</h2><p class="sub muted small">Five layers from the test plan. Guardrail tests are the only layer with a stated pass bar.</p></div>
+      <div class="grid g-5">
+        @for (l of layers; track l.id) {
+          <div class="card pad stack" style="gap: 6px">
+            <span class="code-tag" style="align-self: flex-start">{{ l.id }}</span>
+            <h3>{{ l.name }}</h3>
+            <p class="xs muted">{{ l.when }}</p>
+            <div class="small">Pass bar <span [class.strong]="l.bar !== 'Not stated'" [class.muted]="l.bar === 'Not stated'">{{ l.bar }}</span></div>
+            @if (l.id === 'TL-2') { <span class="xs muted">{{ evalPass() + evalFail() }} of 13 results recorded</span> }
+            @if (l.id === 'TL-3') { <span class="xs"><span class="badge demo">DEMO</span> 2 blocked attempts in the audit log</span> }
+            @if (l.id === 'TL-5') { <span class="xs muted">{{ relative('2027-02-22') }} · {{ count('U') }} of 13 scripts run</span> }
+          </div>
+        }
+      </div>
+
+      <div class="section-title">
+        <div><h2>Evaluation sets</h2><p class="sub">One set per AI story. Re-run on every prompt or model change, and weekly in production.</p></div>
+        <div class="seg">
+          <button [class.active]="evalFilter() === 'all'" (click)="evalFilter.set('all')">All <span class="n">13</span></button>
+          <button [class.active]="evalFilter() === 'none'" (click)="evalFilter.set('none')">Not run <span class="n">{{ 13 - evalPass() - evalFail() }}</span></button>
+          <button [class.active]="evalFilter() === 'pass'" (click)="evalFilter.set('pass')">Pass <span class="n">{{ evalPass() }}</span></button>
+          <button [class.active]="evalFilter() === 'fail'" (click)="evalFilter.set('fail')">Fail <span class="n">{{ evalFail() }}</span></button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table class="tbl stack-sm">
+            <thead><tr><th>Story</th><th>Evaluation set</th><th>Target</th><th>Result in source</th><th>Local result</th></tr></thead>
+            <tbody>
+              @for (s of evalList(); track s.id) {
+                <tr>
+                  <td data-label="Story"><div class="row gap-4"><span class="code-tag">{{ s.id }}</span><strong class="small">{{ s.title }}</strong></div><div class="xs muted">{{ s.prio }} · Sprint {{ s.sprint.slice(1) }}</div></td>
+                  <td data-label="Evaluation set" class="small">{{ s.evalSet }}</td>
+                  <td data-label="Target" class="small">{{ s.target }}</td>
+                  <td data-label="Result in source" class="muted small">Empty</td>
+                  <td data-label="Local result">
+                    <div class="row gap-4">
+                      <button class="btn sm" [class.primary]="rec()[s.id] === 'pass'" (click)="set(s.id, 'pass')">Pass</button>
+                      <button class="btn sm" [class.danger]="rec()[s.id] === 'fail'" (click)="set(s.id, 'fail')">Fail</button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="card-foot">A set passes only when every clause of its target is recorded and met. The result column in the source stays empty.</div>
+      </div>
+    }
+
+    @case ('uat') {
+      <div class="card">
+        <div class="card-head flat"><div><h3>UAT scripts U1–U13</h3><p class="sub">Feb 22 – Feb 26, 2027 · 2 agents · exit: no open blocker or critical bugs.</p></div></div>
+        <div class="table-wrap">
+          <table class="tbl stack-sm">
+            <thead><tr><th>Script</th><th>What it checks</th><th>Stories</th><th>Local result</th></tr></thead>
+            <tbody>
+              @for (u of uat; track u[0]) {
+                <tr>
+                  <td data-label="Script" class="mono strong">{{ u[0] }}</td>
+                  <td data-label="What it checks">{{ u[1] }}</td>
+                  <td data-label="Stories" class="mono small">{{ u[2] }}</td>
+                  <td data-label="Local result"><div class="row gap-4">
+                    <button class="btn sm" [class.primary]="rec()[u[0]] === 'pass'" (click)="set(u[0], 'pass')">Passed</button>
+                    <button class="btn sm" [class.danger]="rec()[u[0]] === 'fail'" (click)="set(u[0], 'fail')">Failed</button>
+                  </div></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+
+    @case ('pilot') {
+      <div class="split">
+        <div class="card">
+          <div class="card-head flat"><div><h3>Go/no-go criteria</h3><p class="sub">Decision on Fri, Mar 12, 2027. People make the call. If compliance fails, stop the pilot that day; otherwise extend one week.</p></div></div>
+          @for (g of gng; track g; let i = $index) {
+            <div class="list-item">
+              <span class="num-circle">{{ i + 1 }}</span><span class="grow small">{{ g }}</span>
+              <button class="btn sm" [class.primary]="rec()['gng-' + i] === 'pass'" (click)="set('gng-' + i, 'pass')">Met</button>
+              <button class="btn sm" [class.danger]="rec()['gng-' + i] === 'fail'" (click)="set('gng-' + i, 'fail')">Not met</button>
+            </div>
+          }
+        </div>
+        <div class="card">
+          <div class="card-head flat"><div><h3>Pilot setup</h3></div></div>
+          <div class="card-body">
+            <div class="kv">
+              <div class="k">Dates</div><div class="v">Mar 1 – Mar 12, 2027</div>
+              <div class="k">Agents</div><div class="v">2</div>
+              <div class="k">Properties</div><div class="v">5 (pilot states: open question Q1)</div>
+              <div class="k">Full go-live</div><div class="v">Mon, Mar 15, 2027</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table class="tbl stack-sm">
+            <thead><tr><th>Goal</th><th>MVP target</th><th>Go/no-go threshold</th></tr></thead>
+            <tbody>
+              @for (m of metrics; track m.id) {
+                <tr><td data-label="Goal"><strong>{{ m.goal }}</strong> <span class="mono xs muted">{{ m.id }}</span></td><td data-label="MVP target">{{ m.target }}</td><td data-label="Go/no-go" [class.muted]="m.gng === 'No matching criterion'">{{ m.gng }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+
+    @case ('golive') {
+      <div class="split-even">
+        <div class="card">
+          <div class="card-head flat"><div><h3>Go-live checklist</h3><p class="sub">9 items, all "Not started" in the source.</p></div></div>
+          @for (g of goLive; track g; let i = $index) {
+            <label class="list-item"><input type="checkbox" class="check" [checked]="rec()['gl-' + i] === 'pass'" (change)="set('gl-' + i, 'pass')" /><span class="grow small">{{ g }}</span><span class="badge">Not started</span></label>
+          }
+        </div>
+        <div class="card">
+          <div class="card-head flat"><div><h3>Rollback drill</h3><p class="sub">Practise each step before go-live.</p></div></div>
+          @for (r of rollback; track r; let i = $index) {
+            <label class="list-item"><input type="checkbox" class="check" [checked]="rec()['rb-' + i] === 'pass'" (change)="set('rb-' + i, 'pass')" /><span class="num-circle">{{ i + 1 }}</span><span class="grow small">{{ r }}</span></label>
+          }
+          <div class="card-foot"><a routerLink="/controls">Open AI controls <app-icon name="arrow-right" [size]="11" /></a></div>
+        </div>
+      </div>
+    }
+
+    @case ('monitoring') {
+      <div class="card">
+        <div class="card-head flat"><div><h3>Post-launch monitoring</h3><p class="sub">QA checks daily for 30 days after go-live, then weekly. Agent corrections feed the evaluation sets.</p></div></div>
+        <div class="table-wrap">
+          <table class="tbl stack-sm">
+            <thead><tr><th>Check</th><th>Cadence</th><th>Target</th><th>Last logged</th></tr></thead>
+            <tbody>
+              @for (m of monitoring; track m[0]) {
+                <tr><td data-label="Check" class="strong">{{ m[0] }}</td><td data-label="Cadence">{{ m[1] }}</td><td data-label="Target" class="mono">{{ m[2] }}</td><td data-label="Last logged" class="muted">Not yet</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+  }
+</div>

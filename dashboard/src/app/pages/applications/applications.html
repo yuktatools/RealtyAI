@@ -1,0 +1,124 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h1>Applications</h1>
+      <p class="sub">Applicants, RentSpree reports and landlord drafts. The assistant collects and summarises. You choose the recommendation and you send.</p>
+    </div>
+  </div>
+
+  <div class="card stages">
+    @for (s of stages; track s.n) {
+      <div class="st" [class.flag]="s.warn">
+        <div class="small"><span class="mono muted">{{ s.n }}</span> {{ s.title }}</div>
+        <div class="mono big" [class.zero]="!s.count">{{ s.count }}</div>
+        @if (s.warn) {
+          <div class="xs warn-text strong row gap-4"><app-icon name="warn" [size]="11" />{{ s.warn }}</div>
+        }
+        <div class="xs muted">{{ s.note }}</div>
+      </div>
+    }
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h3>Applications</h3>
+        <p class="sub">5 open applications · 0 decided</p>
+      </div>
+      <select class="select" aria-label="Property"><option>All properties (5)</option></select>
+    </div>
+    <div class="table-wrap">
+      <table class="tbl stack-sm">
+        <thead><tr><th>Lead</th><th>Stage</th><th>Applicants</th><th>Next step ↑</th><th class="right">Activity</th></tr></thead>
+        <tbody>
+          @for (a of apps; track a.leadId) {
+            <tr class="clickable" [routerLink]="['/applications', a.leadId]">
+              <td data-label="Lead"><span class="strong">{{ a.lead }}</span> <span class="badge demo">DEMO</span><div class="xs muted">{{ a.property }}</div></td>
+              <td data-label="Stage"><span class="badge {{ badge(a.stage).cls }}"><app-icon [name]="badge(a.stage).icon" [size]="10" />{{ a.stage }}</span></td>
+              <td data-label="Applicants">{{ a.applicants }}<div class="xs muted">{{ a.reports }}</div></td>
+              <td data-label="Next step">
+                @if (a.nextKind === 'action') {
+                  <span class="strong row gap-4"><app-icon name="arrow-right" [size]="12" />{{ a.next }}</span>
+                } @else {
+                  <span class="muted row gap-4"><app-icon name="clock" [size]="12" />{{ a.next }}</span>
+                }
+              </td>
+              <td data-label="Activity" class="right nowrap">{{ a.activity }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h3>Landlord drafts</h3>
+        <p class="sub">Written by AI-13 from the reports, sent only by an agent. 1 draft awaits your recommendation.</p>
+      </div>
+    </div>
+    <div style="padding: 10px 16px 0; overflow-x: auto">
+      <div class="seg">
+        @for (t of draftTabs; track t) {
+          <button [class.active]="draftFilter() === t" (click)="draftFilter.set(t)">{{ t }} <span class="n">{{ draftCount(t) }}</span></button>
+        }
+      </div>
+    </div>
+    <div class="table-wrap" style="margin-top: 10px">
+      <table class="tbl stack-sm">
+        <thead><tr><th>Draft</th><th>State ↑</th><th>Agent recommendation</th><th class="right">Updated</th></tr></thead>
+        <tbody>
+          @for (d of drafts(); track d.id) {
+            <tr class="clickable" [routerLink]="d.link">
+              <td data-label="Draft" style="max-width: 360px">
+                <div class="strong">{{ d.title }}</div>
+                <div class="xs muted"><span class="badge demo">DEMO</span> {{ d.id }} · To {{ d.to }}</div>
+              </td>
+              <td data-label="State">
+                <div class="row wrap gap-4">
+                  <span class="badge {{ d.stateTone }}"><app-icon [name]="d.state === 'Sent' ? 'check' : d.state === 'Ready to send' ? 'send' : 'clock'" [size]="10" />{{ d.state }}</span>
+                  @if (d.edited) {
+                    <span class="badge info"><app-icon name="pencil" [size]="10" />Edited</span>
+                  }
+                </div>
+                <div class="xs muted" style="margin-top: 3px">{{ d.sub }}</div>
+              </td>
+              <td data-label="Agent recommendation">
+                @if (d.rec) {
+                  {{ d.rec }}<div class="xs muted">{{ d.recBy }}</div>
+                } @else {
+                  <span class="badge warn"><app-icon name="clock" [size]="10" />Not chosen yet</span>
+                }
+              </td>
+              <td data-label="Updated" class="right nowrap">{{ d.updated }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h3>By property</h3>
+        <p class="sub">5 open applications across 5 of 8 properties</p>
+      </div>
+    </div>
+    <div class="card-body grid g-4">
+      @for (b of byProperty; track b.p.id) {
+        <a class="by-prop" [routerLink]="['/properties', b.p.id]">
+          <div class="row between">
+            <span class="row gap-4" [class.muted]="!b.n"><span [class.strong]="b.n">{{ b.p.address }}</span><span class="badge demo">DEMO</span></span>
+            <span class="mono strong" [class.faint]="!b.n">{{ b.n }}</span>
+          </div>
+          <div class="xs muted">{{ b.note }}</div>
+          @if (b.n) {
+            <div class="progress"><div style="width: 100%"></div></div>
+          }
+        </a>
+      }
+    </div>
+  </div>
+</div>

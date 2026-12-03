@@ -1,0 +1,188 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <div class="crumbs"><a routerLink="/project">Project</a><app-icon name="chevron-right" [size]="11" />Backlog</div>
+      <h1 class="row wrap gap-4">Backlog and architecture <span class="badge">Source as of Nov 19, 2026</span></h1>
+      <p class="sub">5 epics and 13 AI stories with their specs, the enablers they need, what stays manual, and how the workflow engine and the AI services fit together.</p>
+    </div>
+    <div class="actions">
+      <a class="btn" routerLink="/project/plan">Sprint plan</a>
+      <a class="btn" routerLink="/project/quality">Test plan</a>
+    </div>
+  </div>
+
+  <div class="grid g-5">
+    <div class="card stat"><span class="t">Scope</span><span class="big">13</span><span class="note">AI stories in 5 epics</span></div>
+    <div class="card stat"><span class="t">Priority</span><span class="note row wrap gap-4"><span class="badge prio-must">Must 6</span><span class="badge prio-should">Should 6</span><span class="badge prio-could">Could 1</span></span></div>
+    <div class="card stat"><span class="t">Delivery status</span><span class="big">13<span class="u">To Do</span></span></div>
+    <div class="card stat"><span class="t">Specs</span><span class="big">13<span class="u">Draft for review</span></span></div>
+    <div class="card stat"><span class="t">Evaluation sets run</span><span class="big">0<span class="u">of 13</span></span></div>
+  </div>
+
+  <div class="tabs">
+    <button [class.active]="tab() === 'stories'" (click)="tab.set('stories')">Stories <span class="n">13</span></button>
+    <button [class.active]="tab() === 'epics'" (click)="tab.set('epics')">Epics <span class="n">5</span></button>
+    <button [class.active]="tab() === 'enablers'" (click)="tab.set('enablers')">Enablers and scope</button>
+    <button [class.active]="tab() === 'architecture'" (click)="tab.set('architecture')">Architecture</button>
+  </div>
+
+  @switch (tab()) {
+    @case ('stories') {
+      <div class="filters">
+        <label class="search"><app-icon name="search" /><input class="input" placeholder="Search titles, specs, test cases, comments" [ngModel]="q()" (ngModelChange)="q.set($event)" /></label>
+        <select class="select" [ngModel]="epic()" (ngModelChange)="epic.set($event)" aria-label="Epic">
+          <option value="">All epics</option>
+          @for (e of epics; track e.id) { <option [value]="e.id">{{ e.id }} · {{ e.title }}</option> }
+        </select>
+        <select class="select" [ngModel]="sprint()" (ngModelChange)="sprint.set($event)" aria-label="Sprint">
+          <option value="">All sprints</option>
+          @for (s of sprints; track s) { <option [value]="s">{{ s }}</option> }
+        </select>
+        <select class="select" aria-label="Status"><option>All statuses</option><option>To Do</option></select>
+        <div class="chips">
+          @for (p of ['Must', 'Should', 'Could']; track p) {
+            <button class="chip" [class.active]="prio() === p" (click)="togglePrio(p)">{{ p }} <span class="n">{{ byPrio(p) }}</span></button>
+          }
+        </div>
+      </div>
+      <div class="row between">
+        <strong>{{ stories().length }} stories</strong>
+        <div class="seg">
+          <button [class.active]="view() === 'table'" (click)="view.set('table')"><app-icon name="list" [size]="12" />Table</button>
+          <button [class.active]="view() === 'board'" (click)="view.set('board')"><app-icon name="grid" [size]="12" />Board</button>
+        </div>
+      </div>
+
+      @if (view() === 'table') {
+        <div class="card">
+          <div class="table-wrap">
+            <table class="tbl stack-sm">
+              <thead><tr><th>Story</th><th>Priority</th><th>Sprint</th><th>From</th><th>AI service</th><th>Evaluation target</th><th>Status</th></tr></thead>
+              <tbody>
+                @for (s of stories(); track s.id) {
+                  <tr class="clickable" (click)="toggle(s.id)">
+                    <td data-label="Story"><div class="row gap-4"><span class="code-tag">{{ s.id }}</span><strong>{{ s.title }}</strong></div><div class="xs muted">{{ s.epic }} · {{ epicTitle(s.epic) }}</div></td>
+                    <td data-label="Priority"><span class="badge prio-{{ s.prio.toLowerCase() }}">{{ s.prio }}</span></td>
+                    <td data-label="Sprint" class="nowrap small">{{ s.sprint }} · {{ s.sprintName }}<div class="xs muted">{{ s.sprintDates }}</div></td>
+                    <td data-label="From" class="mono small">{{ s.us }}</td>
+                    <td data-label="AI service" class="small">{{ s.service }}<div class="xs muted">{{ s.model }}</div></td>
+                    <td data-label="Evaluation target" class="small">{{ s.target }}<div class="xs muted">Not run</div></td>
+                    <td data-label="Status"><span class="badge">To Do</span></td>
+                  </tr>
+                  @if (open() === s.id) {
+                    <tr>
+                      <td colspan="7" class="spec">
+                        <div class="grid g-3">
+                          <div><div class="eyebrow">When the switch is off</div><p class="small">{{ s.whenOff }}</p></div>
+                          <div><div class="eyebrow">Evaluation set</div><p class="small">{{ s.evalSet }} · target {{ s.target }}</p></div>
+                          <div><div class="eyebrow">Guardrails carried</div>
+                            <div class="row wrap gap-4" style="margin-top: 4px">@for (g of guardsFor(s); track g.id) {<span class="badge navy">{{ g.id }} {{ g.title }}</span>} @empty {<span class="small muted">None directly</span>}</div>
+                          </div>
+                        </div>
+                        <p class="xs muted" style="margin-top: 8px">Spec: attachments/{{ s.id }}/{{ s.id }}_functional_spec.docx · Draft for review</p>
+                      </td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+          <div class="card-foot">Every story is "To Do" in the source, so the status filter has one value. Select a row for the spec detail.</div>
+        </div>
+      } @else {
+        <div class="board">
+          @for (sp of sprints; track sp) {
+            <div class="card col">
+              <div class="card-head flat"><h3>{{ sp }}</h3><span class="code-tag">{{ storiesIn(sp).length }}</span></div>
+              <div class="col-body">
+                @for (s of storiesIn(sp); track s.id) {
+                  <div class="card pad mini">
+                    <div class="row gap-4"><span class="code-tag">{{ s.id }}</span><span class="badge prio-{{ s.prio.toLowerCase() }}">{{ s.prio }}</span></div>
+                    <div class="small strong">{{ s.title }}</div>
+                    <div class="xs muted">{{ s.service }}</div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+    }
+
+    @case ('epics') {
+      <div class="grid g-2">
+        @for (e of epics; track e.id) {
+          <div class="card pad stack" style="gap: 8px">
+            <div class="row gap-4"><span class="code-tag">{{ e.id }}</span><h3>{{ e.title }}</h3></div>
+            <p class="small muted">{{ e.long }}</p>
+            <div class="row wrap gap-4">@for (s of stories(); track s.id) { @if (s.epic === e.id) {<span class="code-tag">{{ s.id }}</span>} }</div>
+          </div>
+        }
+      </div>
+    }
+
+    @case ('enablers') {
+      <div class="split-even">
+        <div class="card">
+          <div class="card-head flat"><div><h3>Enablers</h3><p class="sub">Plumbing the AI stories need. Planned for Sprint 0.</p></div></div>
+          @for (e of enablers; track e.id) {
+            <div class="list-item"><span class="code-tag">{{ e.id }}</span><div class="grow"><div class="small strong">{{ e.title }}</div><div class="xs muted">Needed by {{ e.needs.join(', ') }}@if (e.note) { · {{ e.note }} }</div></div><span class="badge">Not started</span></div>
+          }
+        </div>
+        <div class="card">
+          <div class="card-head flat"><div><h3>Stays manual or moves to Release 2</h3><p class="sub">Story IDs as given in the source.</p></div></div>
+          @for (o of outOfScope; track o.title) {
+            <div class="list-item"><div class="grow"><div class="small strong">{{ o.title }}</div><div class="xs mono muted">{{ o.ids }}</div></div><span class="badge">Manual / Release 2</span></div>
+          }
+          <div class="card-foot">The backlog references 32 stories total; only the 13 AI-linked US rows are in the workbook, yet out-of-scope IDs run up to US-35.</div>
+        </div>
+      </div>
+    }
+
+    @case ('architecture') {
+      <div class="card pad arch">
+        <div class="arch-box engine">
+          <div class="eyebrow">Rules-based workflow engine</div>
+          <div class="row wrap gap-4 small">
+            <span class="badge">Inbox poll (3 min)</span><span class="badge">SMS + STOP rules (10DLC)</span><span class="badge">Calendar</span>
+            <span class="badge">Lead tracker DB + audit log</span><span class="badge">Feature flag per story</span><span class="badge">Confidence thresholds</span>
+          </div>
+        </div>
+        <div class="arch-arrows small muted"><span>input ↓</span><span>↑ strict JSON</span></div>
+        <div class="arch-box ai">
+          <div class="eyebrow">AI services · read / extract / summarize / draft only</div>
+          <div class="grid g-3" style="gap: 8px; margin-top: 6px">
+            @for (s of services; track s.name) {
+              <div class="svc-card">
+                <strong class="small">{{ s.name }}</strong>
+                <div class="row wrap gap-4">@for (st of s.stories; track st) {<span class="code-tag">{{ st }}</span>}</div>
+                <div class="xs muted">{{ s.modelNote }} · threshold <span class="mono">{{ s.threshold.toFixed(2) }}</span></div>
+              </div>
+            }
+          </div>
+        </div>
+        <div class="arch-arrows small muted"><span>below threshold or agent decision ↓</span></div>
+        <div class="arch-box console">
+          <div class="eyebrow">Agent console (E5)</div>
+          <div class="small">Review queue · approve / decline · edit-and-send. Only an agent can approve, decline, approve a self-tour or send to a landlord.</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head flat"><div><h3>Data model</h3><p class="sub">Main records in the lead tracker (E2).</p></div></div>
+        <div class="table-wrap">
+          <table class="tbl stack-sm">
+            <thead><tr><th>Record</th><th>Key fields</th><th>Written by</th></tr></thead>
+            <tbody>
+              <tr><td data-label="Record" class="strong">Lead</td><td data-label="Key fields" class="small">name, phone, email, property, source, stage, check items, agent, consent</td><td data-label="Written by" class="small">AI-02 (draft), agent (decisions)</td></tr>
+              <tr><td data-label="Record" class="strong">Screening answer</td><td data-label="Key fields" class="small">question, answer as stated, script version, parsed value</td><td data-label="Written by" class="small">AI-03, AI-04</td></tr>
+              <tr><td data-label="Record" class="strong">Property</td><td data-label="Key fields" class="small">listing facts, occupancy, lockbox, pet and occupancy limits, owner criteria</td><td data-label="Written by" class="small">Agent</td></tr>
+              <tr><td data-label="Record" class="strong">Tour</td><td data-label="Key fields" class="small">type, slot, status, buffer, check-in</td><td data-label="Written by" class="small">AI-07 / AI-08 (booking), agent (approval)</td></tr>
+              <tr><td data-label="Record" class="strong">Application</td><td data-label="Key fields" class="small">applicants, reports, missing documents, draft, recommendation</td><td data-label="Written by" class="small">AI-12, AI-13 (drafts), agent (send)</td></tr>
+              <tr><td data-label="Record" class="strong">Audit entry</td><td data-label="Key fields" class="small">actor, action, record, before/after, prompt and model version, blocked flag</td><td data-label="Written by" class="small">Workflow engine</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+  }
+</div>

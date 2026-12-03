@@ -1,0 +1,354 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h1>Leads</h1>
+      <p class="sub">The assistant reads, asks and drafts. You decide. Leads are never scored or ranked.</p>
+    </div>
+  </div>
+
+  <div class="tabs">
+    @for (v of views; track v.key) {
+      <button [class.active]="view() === v.key" (click)="setView(v.key)">{{ v.label }} <span class="n">{{ countView(v.key) }}</span></button>
+    }
+  </div>
+
+  <div class="stack" style="gap: 10px">
+    <div class="filters">
+      <label class="search">
+        <app-icon name="search" />
+        <input class="input" placeholder="Search name, email, phone or address" [ngModel]="q()" (ngModelChange)="q.set($event)" />
+      </label>
+      <select class="select" [ngModel]="stage()" (ngModelChange)="stage.set($event)" aria-label="Stage">
+        <option value="">All stages</option>
+        @for (s of stages; track s) {
+          <option [value]="s">{{ s }}</option>
+        }
+      </select>
+      <select class="select" [ngModel]="source()" (ngModelChange)="source.set($event)" aria-label="Source">
+        <option value="">All sources</option>
+        <option>Zillow</option><option>Apartments.com</option><option>Leads.com</option><option>Other</option>
+      </select>
+      <select class="select" [ngModel]="property()" (ngModelChange)="property.set($event)" aria-label="Property">
+        <option value="">All properties</option>
+        @for (p of properties; track p.id) {
+          <option [value]="p.id">{{ p.address }}</option>
+        }
+      </select>
+      <select class="select" [ngModel]="agent()" (ngModelChange)="agent.set($event)" aria-label="Agent">
+        <option value="">All agents</option>
+        <option>Maya Okafor</option><option>Daniel Reyes</option>
+      </select>
+    </div>
+    <div class="row between wrap">
+      <div class="chips">
+        <span class="eyebrow">Flags</span>
+        @for (f of flags; track f.key) {
+          <button class="chip" [class.active]="flag() === f.key" (click)="toggleFlag(f.key)">{{ f.label }} <span class="n">{{ f.n }}</span></button>
+        }
+      </div>
+      <select class="select" aria-label="Sort"><option>Sort: Last activity</option><option>Sort: Received</option><option>Sort: Name</option></select>
+    </div>
+  </div>
+
+  <div class="card inbox" [class.has-detail]="!!lead()">
+    <!-- List -->
+    <div class="list-pane">
+      <div class="list-head">
+        <label class="row"><input type="checkbox" class="check" /> <span class="strong">{{ list().length }} leads</span> <span class="muted small">by last activity</span></label>
+        <p class="xs muted">Every lead still in progress. Declined, opted-out and archived leads are left out.</p>
+      </div>
+      <div class="list-scroll">
+        @for (l of list(); track l.id; let i = $index) {
+          <a class="lead-row" [routerLink]="['/leads', l.id]" [class.selected]="l.id === id()" [class.cursor]="i === cursor()">
+            <input type="checkbox" class="check" (click)="$event.stopPropagation()" />
+            <div class="grow">
+              <div class="row between">
+                <span class="row gap-4"><span class="strong">{{ l.name }}</span><span class="badge demo">DEMO</span></span>
+                <span class="mono xs muted nowrap">{{ l.last }}</span>
+              </div>
+              <div class="xs muted">{{ propertyName(l.propertyId) }} · {{ l.source }}</div>
+              <div class="row wrap gap-4" style="margin: 5px 0">
+                <app-stage [stage]="l.stage" />
+                @if (l.needsInfo) {
+                  <span class="badge warn"><app-icon name="warn" [size]="10" />Needs info{{ l.needsInfo > 1 ? ' · ' + l.needsInfo : '' }}</span>
+                }
+                @if (l.checkItems) {
+                  <span class="badge warn"><app-icon name="warn" [size]="10" />{{ l.checkItems }} check item{{ l.checkItems > 1 ? 's' : '' }}</span>
+                }
+                @if (l.textsPaused) {
+                  <span class="badge warn"><app-icon name="pause" [size]="10" />Texts paused</span>
+                }
+                @if (l.openQuestion) {
+                  <span class="badge info"><app-icon name="info" [size]="10" />Open question</span>
+                }
+              </div>
+              <app-next [text]="l.next.text" [kind]="l.next.kind" />
+            </div>
+          </a>
+        } @empty {
+          <div class="empty">No leads match these filters.</div>
+        }
+      </div>
+      <div class="list-keys hide-sm">
+        <span class="kbd">↑</span><span class="kbd">↓</span> move <span class="kbd">Enter</span> open <span class="kbd">X</span> select
+      </div>
+    </div>
+
+    <!-- Detail -->
+    <div class="detail-pane">
+      @if (lead(); as l) {
+        <div class="detail">
+          <a class="back show-sm" routerLink="/leads"><app-icon name="chevron-left" />All leads</a>
+          <div class="row wrap gap-4">
+            <h2>{{ l.name }}</h2><span class="badge demo">DEMO</span><span class="mono small muted">{{ l.id }}</span>
+          </div>
+          <div class="row wrap meta-line">
+            <span class="row gap-4"><app-icon name="building" />
+              @if (prop(); as p) {
+                <a [routerLink]="['/properties', p.id]">{{ p.address }}</a>
+              } @else {
+                <span class="warn-text">No property matched</span>
+              }
+            </span>
+            <span class="row gap-4"><app-icon name="mail" />Source: {{ l.source }}</span>
+            <span class="row gap-4"><app-icon name="user" />{{ l.agent }}</span>
+            <span class="row gap-4"><app-icon name="clock" />Received {{ l.received ?? l.last }}</span>
+          </div>
+          <div class="row wrap gap-4">
+            <app-stage [stage]="l.stage" />
+            @if (l.stage !== 'New' && l.stage !== 'Screening' && l.stage !== 'Ready for review') {
+              <span class="badge ok"><app-icon name="user" [size]="10" />Approved by {{ l.agent }}</span>
+            }
+          </div>
+
+          @if (l.next.kind === 'review' || l.next.kind === 'action' || l.next.kind === 'warn') {
+            <div class="decision-banner">
+              <span class="ico-box"><app-icon name="eye" /></span>
+              <div class="grow">
+                <div><span class="eyebrow">Your decision</span> <strong>{{ l.next.text }}</strong></div>
+                <div class="small muted">Nothing goes to the lead or the landlord until you act.</div>
+              </div>
+              <a class="btn primary" [routerLink]="l.stage === 'Application complete' ? ['/applications', l.id] : ['/leads', l.id]">{{ l.next.text }} <app-icon name="arrow-right" [size]="12" /></a>
+            </div>
+          }
+
+          <div class="tabs">
+            <button [class.active]="tab() === 'overview'" (click)="tab.set('overview')">Overview</button>
+            <button [class.active]="tab() === 'conversation'" (click)="tab.set('conversation')">Conversation <span class="n">19</span></button>
+            <button [class.active]="tab() === 'tours'" (click)="tab.set('tours')">Tours and applicants <span class="n">3</span></button>
+            <button [class.active]="tab() === 'notes'" (click)="tab.set('notes')">Notes</button>
+            <button [class.active]="tab() === 'audit'" (click)="tab.set('audit')">Audit <span class="n">4</span></button>
+          </div>
+
+          @switch (tab()) {
+            @case ('overview') {
+              <div class="detail-grid">
+                <div class="stack">
+                  <div class="card">
+                    <div class="card-head flat">
+                      <div>
+                        <h3 class="row">Screening summary <span class="badge ai"><app-icon name="sparkles" [size]="10" />AI draft</span></h3>
+                        <p class="sub">AI-05 · A neutral recap of the recorded answers. No rating, no recommendation.</p>
+                      </div>
+                    </div>
+                    <div class="card-body">
+                      @if (screening()) {
+                        <ul class="summary">
+                          <li>Move-in Mar 15, 2027. Occupants: 2 (2 adults).</li>
+                          <li>Pets: 1 cat. Tour availability: Weekends, mornings.</li>
+                          <li>Stated household income $7,000 per month, 3.8× the $1,850 rent. Stated credit range: 700–749.</li>
+                          <li>Collections: No. Bankruptcy: No. Eviction: No.</li>
+                        </ul>
+                      } @else {
+                        <p class="muted small">The summary is written once screening is finished. {{ l.stage === 'New' ? 'Screening has not started yet.' : '' }}</p>
+                      }
+                      <div class="divider"></div>
+                      <h4>Check items</h4>
+                      @if (l.checkItems) {
+                        <p class="small warn-text" style="margin-top: 4px">{{ l.checkItems }} check item{{ l.checkItems > 1 ? 's' : '' }} raised from the recorded answers. A list of things to look at, not an approval.</p>
+                      } @else {
+                        <p class="small muted" style="margin-top: 4px">No check items were raised from the recorded answers. This is a list of things to look at, not an approval.</p>
+                      }
+                      <div class="divider"></div>
+                      <div class="small row gap-4"><app-icon name="user" /><strong>AI drafted, you decide.</strong></div>
+                      <div class="mono xs muted" style="margin-top: 4px">Drafted Tue, Feb 23 · 9:42 AM · summarizer&#64;v5 · mid/2027-02</div>
+                    </div>
+                  </div>
+
+                  <div class="card">
+                    <div class="card-head flat">
+                      <div>
+                        <h3>Agent decision</h3>
+                        <p class="sub">Only an agent can approve or decline. The system account is blocked from both.</p>
+                      </div>
+                    </div>
+                    <div class="card-body stack" style="gap: 10px">
+                      @if (l.stage === 'Ready for review' || l.stage === 'New' || l.stage === 'Screening') {
+                        <div class="row wrap">
+                          <button class="btn primary"><app-icon name="check" [size]="12" />Approve for tour</button>
+                          <button class="btn danger"><app-icon name="x" [size]="12" />Decline</button>
+                        </div>
+                      } @else {
+                        <div class="row wrap small"><span class="badge ok"><app-icon name="check" [size]="10" />Approved</span> Approved for a tour by {{ l.agent }} · Tue, Feb 23 · 11:05 AM</div>
+                        <div><button class="btn danger sm"><app-icon name="x" [size]="12" />Decline</button></div>
+                      }
+                    </div>
+                  </div>
+
+                  <div class="card">
+                    <div class="card-head flat">
+                      <div>
+                        <h3>Screening answers</h3>
+                        <p class="sub">Screening script v1.3. The same questions, in the same order, for every lead.</p>
+                      </div>
+                      <span class="badge"><app-icon name="message" [size]="10" />Stated by lead</span>
+                    </div>
+                    <div class="table-wrap">
+                      <table class="tbl">
+                        <thead><tr><th>Question</th><th>Answer, stated by lead</th><th></th></tr></thead>
+                        <tbody>
+                          <tr class="group"><td colspan="3">Basics · AI-03</td></tr>
+                          @for (a of screening()?.basics ?? [['Move-in date', '—'], ['Occupants', '—'], ['Pets', '—'], ['Tour availability', '—']]; track a[0]) {
+                            <tr><td class="muted">{{ a[0] }}</td><td>{{ a[1] }}</td><td class="right"><button class="icon-btn" aria-label="Edit"><app-icon name="pencil" [size]="12" /></button></td></tr>
+                          }
+                          <tr class="group"><td colspan="3">Financial · AI-04</td></tr>
+                          @for (a of screening()?.financial ?? [['Monthly household income', '—'], ['Credit range', '—'], ['Collections', '—'], ['Bankruptcy', '—'], ['Eviction', '—']]; track a[0]; let first = $first) {
+                            <tr>
+                              <td class="muted">{{ a[0] }}</td>
+                              <td>
+                                <span class="mono">{{ a[1] }}</span>
+                                @if (first && screening()) {
+                                  <div class="xs muted"><strong class="mono">3.8×</strong> rent · $7,000 stated ÷ $1,850 rent</div>
+                                  <span class="badge" style="margin-top: 4px"><app-icon name="eye" [size]="10" />Agent info only</span>
+                                  <div class="xs muted" style="margin-top: 2px">Owner's written criteria: about 3× rent.</div>
+                                }
+                              </td>
+                              <td class="right"><button class="icon-btn" aria-label="Edit"><app-icon name="pencil" [size]="12" /></button></td>
+                            </tr>
+                          }
+                        </tbody>
+                      </table>
+                    </div>
+                    <div class="card-foot">Answers are what the lead wrote, normalised by the assistant. RentSpree verifies income and history later. The assistant never tells a lead whether they qualify.</div>
+                  </div>
+                </div>
+
+                <div class="stack">
+                  <div class="card">
+                    <div class="card-head flat">
+                      <div>
+                        <h3>Lead details</h3>
+                        <p class="sub">AI-02 · Extracted from the inquiry email. Missing values are flagged, never guessed.</p>
+                      </div>
+                    </div>
+                    <div class="card-body">
+                      <div class="kv left fields">
+                        <div class="k">Name</div><div class="v">{{ l.name }}</div>
+                        <div class="k">Phone</div>
+                        <div class="v mono">
+                          @if (l.phone) { {{ l.phone }} } @else if (l.needsInfo) { <span class="badge warn"><app-icon name="warn" [size]="10" />Needs info</span> } @else { (404) 555-01{{ l.id.slice(-2) }} }
+                        </div>
+                        <div class="k">Email</div><div class="v">{{ l.email ?? l.name.toLowerCase().replace(' ', '.') + '&#64;example.com' }}</div>
+                        <div class="k">Property</div>
+                        <div class="v">
+                          @if (prop(); as p) { <a [routerLink]="['/properties', p.id]">{{ p.address }}</a> } @else { <span class="badge warn"><app-icon name="warn" [size]="10" />Needs property</span> }
+                        </div>
+                        <div class="k">Requested time</div><div class="v">Sat, Feb 27 · 10:00 AM<div class="xs muted">Lead wrote: "Saturday morning"</div></div>
+                        <div class="k">Source</div><div class="v">{{ l.source }}@if (l.sourceNote) {<div class="xs muted">{{ l.sourceNote }}</div>}</div>
+                      </div>
+                      <p class="xs muted" style="margin-top: 10px">The original inquiry email is not on file for this lead.</p>
+                    </div>
+                  </div>
+
+                  <div class="card">
+                    <div class="card-head flat"><h3>Manage lead</h3></div>
+                    <div class="card-body manage">
+                      <div class="m-row">
+                        <div><div class="strong small">Assigned agent</div><div class="xs muted">Gets this lead's alerts and new tours.</div></div>
+                        <select class="select"><option [selected]="l.agent === 'Maya Okafor'">Maya Okafor</option><option [selected]="l.agent === 'Daniel Reyes'">Daniel Reyes</option></select>
+                      </div>
+                      <div class="m-row">
+                        <div><div class="strong small">Automated texts</div><div class="xs muted">The assistant texts this lead by the fixed script.</div></div>
+                        <div class="row">
+                          @if (l.textsPaused) {
+                            <span class="badge warn"><app-icon name="pause" [size]="10" />Paused</span><button class="btn sm"><app-icon name="play" [size]="11" />Resume</button>
+                          } @else {
+                            <span class="badge ok"><app-icon name="check" [size]="10" />On</span><button class="btn sm"><app-icon name="pause" [size]="11" />Pause</button>
+                          }
+                        </div>
+                      </div>
+                      <div class="m-row">
+                        <div><div class="strong small">Text consent</div><div class="xs muted">Not opted out. STOP keywords are handled by fixed rules.</div></div>
+                        <button class="btn sm danger"><app-icon name="ban" [size]="11" />Record opt-out</button>
+                      </div>
+                      <div class="m-row">
+                        <div><div class="strong small">Archive</div><div class="xs muted">Closes the lead and takes it out of the open views. Can be undone.</div></div>
+                        <button class="btn sm">Archive lead</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            }
+            @case ('conversation') {
+              <div class="card">
+                <div class="card-head flat">
+                  <div><h3>SMS thread</h3><p class="sub">Texts say they come from the agent's assistant. STOP is handled by fixed rules first.</p></div>
+                </div>
+                <div class="card-body thread">
+                  @for (m of conversation; track $index) {
+                    <div class="msg {{ m.from }}">
+                      <div class="bubble">{{ m.text }}</div>
+                      <div class="xs muted">{{ m.from === 'lead' ? l.name : m.from === 'agent' ? l.agent : 'Assistant' }} · {{ m.at }}</div>
+                    </div>
+                  }
+                </div>
+                <div class="card-foot compose">
+                  <input class="input" placeholder="Type a text as {{ l.agent }}" />
+                  <button class="btn primary"><app-icon name="send" [size]="12" />Send</button>
+                </div>
+              </div>
+            }
+            @case ('tours') {
+              <div class="card">
+                <div class="table-wrap">
+                  <table class="tbl stack-sm">
+                    <thead><tr><th>Type</th><th>Who</th><th>When</th><th>Status</th></tr></thead>
+                    <tbody>
+                      <tr><td data-label="Type">Agent tour</td><td data-label="Who">{{ l.name }}</td><td data-label="When">Sat, Feb 27 · 10:00 AM</td><td data-label="Status"><span class="badge ok">Done</span></td></tr>
+                      <tr><td data-label="Type">Applicant</td><td data-label="Who">{{ l.name }}</td><td data-label="When">—</td><td data-label="Status"><span class="badge ok">Report received</span></td></tr>
+                      <tr><td data-label="Type">Applicant</td><td data-label="Who">Sam Rivera</td><td data-label="When">—</td><td data-label="Status"><span class="badge ok">Report received</span></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            }
+            @case ('notes') {
+              <div class="card pad stack" style="gap: 8px">
+                <textarea class="textarea" style="min-height: 120px" placeholder="Add a note for the team. Never put a password, key or token in a note."></textarea>
+                <div><button class="btn primary">Save note</button></div>
+              </div>
+            }
+            @case ('audit') {
+              <div class="card">
+                <ul class="timeline">
+                  <li><span class="ico-box sm blue"><app-icon name="plus" [size]="11" /></span><div><div class="what">Lead created from Zillow email</div><div class="when"><span class="badge ai">System</span> · Feb 23 · 9:20 AM</div></div></li>
+                  <li><span class="ico-box sm purple"><app-icon name="sparkles" [size]="11" /></span><div><div class="what">Screening summary drafted</div><div class="when"><span class="badge ai">System</span> · Feb 23 · 9:42 AM</div></div></li>
+                  <li><span class="ico-box sm green"><app-icon name="check" [size]="11" /></span><div><div class="what">Approved for tour</div><div class="when">{{ l.agent }} · Feb 23 · 11:05 AM</div></div></li>
+                  <li><span class="ico-box sm grey"><app-icon name="file" [size]="11" /></span><div><div class="what">Landlord draft saved for review</div><div class="when"><span class="badge ai">System</span> · Mar 3 · 4:05 PM</div></div></li>
+                </ul>
+              </div>
+            }
+          }
+        </div>
+      } @else {
+        <div class="empty placeholder">
+          <span class="ico-box grey"><app-icon name="eye" [size]="16" /></span>
+          <h4>{{ readyCount }} leads ready for your review</h4>
+          <p class="small" style="max-width: 300px">Screening is finished for these leads. Open one to read the summary and decide. Or pick any lead from the list: ↑ ↓ to move, Enter to open.</p>
+          <button class="btn primary" (click)="openLongestWaiting()"><app-icon name="arrow-right" [size]="12" />Open the longest-waiting lead</button>
+        </div>
+      }
+    </div>
+  </div>
+</div>

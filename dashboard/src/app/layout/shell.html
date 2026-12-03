@@ -1,0 +1,69 @@
+<div class="shell" [class.open]="open()">
+  <aside class="sidebar" aria-label="Main navigation">
+    <div class="brand">
+      <span class="logo"><app-icon name="house" [size]="16" /></span>
+      <div>
+        <div class="name">EstateFlow AI</div>
+        <div class="tag">Leasing AI MVP</div>
+      </div>
+      <button class="icon-btn close" (click)="open.set(false)" aria-label="Close menu">
+        <app-icon name="x" [size]="18" />
+      </button>
+    </div>
+
+    <nav>
+      <div class="group">Workspace</div>
+      @for (item of workspace; track item.link) {
+        <a
+          [routerLink]="item.link"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: !!item.exact }"
+        >
+          <app-icon [name]="item.icon" [size]="16" />
+          <span>{{ item.label }}</span>
+          @if (item.count) {
+            <span class="count">{{ item.count }}</span>
+          }
+        </a>
+      }
+
+      <div class="group">Project</div>
+      @for (item of project; track item.link) {
+        <a
+          [routerLink]="item.link"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: !!item.exact }"
+        >
+          <app-icon [name]="item.icon" [size]="16" />
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="me">
+      <span class="avatar">MO</span>
+      <div>
+        <div class="strong">Maya Okafor <span class="badge demo">DEMO</span></div>
+        <div class="xs muted">Listing agent</div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="scrim" (click)="open.set(false)"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn menu" (click)="open.set(true)" aria-label="Open menu">
+        <app-icon name="menu" [size]="20" />
+      </button>
+      <span class="mobile-brand">EstateFlow AI</span>
+      <div class="demo-note">
+        <app-icon name="info" [size]="13" />
+        <span><strong>Fictional demo data.</strong> Demo clock: Thu, Mar 4, 2027 · pilot day 4 of 12</span>
+      </div>
+    </header>
+    <main>
+      <router-outlet />
+    </main>
+  </div>
+</div>

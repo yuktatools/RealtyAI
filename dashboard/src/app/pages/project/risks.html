@@ -1,0 +1,192 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <div class="crumbs"><a routerLink="/project">Project</a><app-icon name="chevron-right" [size]="11" />Risks</div>
+      <h1>Risks, decisions and costs</h1>
+      <p class="sub">What could stop the Leasing AI MVP, what still needs a decision, where the source documents disagree and what the tooling costs.</p>
+    </div>
+    <div class="actions">
+      <button class="btn" (click)="copyLog()"><app-icon name="copy" />Copy decision log</button>
+    </div>
+  </div>
+
+  <div class="grid g-4">
+    <div class="card stat accent-warn"><span class="t">Blocking decisions</span><span class="big">{{ 6 - notes().filter((n) => n.ref.startsWith('Q')).length }}<span class="u">of 6 open</span></span><span class="note">3 hold up a sprint that has started</span></div>
+    <div class="card stat"><span class="t">Document conflicts</span><span class="big">5<span class="u">open</span></span><span class="note">2 high · 2 medium · 1 low</span></div>
+    <div class="card stat"><span class="t">Risks in the PRD</span><span class="big">6</span><span class="note">Each has a mitigation. None is rated.</span></div>
+    <div class="card stat"><span class="t">Tooling and licences</span><span class="big">$234<span class="u">per month</span></span><span class="note">Stated total. The rows add up to ${{ costSum }}.</span></div>
+  </div>
+
+  <!-- Blocking decisions -->
+  <section class="stack">
+    <div><h2>Blocking decisions</h2><p class="sub muted small">The PRD open questions. Each one holds up a sprint, a story or a go-live item. Select Answer to record one.</p></div>
+    <div class="callout err"><app-icon name="warn" /><div><strong>6 of 6 blocking decisions are still open, 3 of them for a sprint that has started.</strong> Six PRD open questions are all "Not started". Sprint 0 runs Nov 30 – Dec 11, 2026, so these are now blocking.</div></div>
+    <div class="card">
+      <div class="table-wrap">
+        <table class="tbl stack-sm">
+          <thead><tr><th>Decision needed</th><th>First blocks</th><th>Holds up</th><th>PRD status</th><th>Your answer</th></tr></thead>
+          <tbody>
+            @for (d of decisions; track d.id) {
+              <tr>
+                <td data-label="Decision"><div class="row gap-4"><span class="code-tag">{{ d.id }}</span><strong>{{ d.title }}</strong></div><div class="xs muted">{{ d.q }}</div></td>
+                <td data-label="First blocks"><span class="badge" [class.err]="d.when === 'Blocking now'" [class.warn]="d.when !== 'Blocking now'">{{ d.when }}</span><div class="xs muted">{{ d.sprint }}</div></td>
+                <td data-label="Holds up"><div class="row wrap gap-4">@for (h of d.holds; track h) {<span class="code-tag">{{ h }}</span>}</div></td>
+                <td data-label="PRD status"><span class="badge">Not started</span></td>
+                <td data-label="Your answer">
+                  @if (answering() === d.id) {
+                    <div class="stack" style="gap: 6px; min-width: 200px">
+                      <input class="input" [ngModel]="draft()" (ngModelChange)="draft.set($event)" placeholder="Answer, owner or due date" />
+                      <div class="row"><button class="btn sm primary" (click)="save(d.id)">Save</button><button class="btn sm ghost" (click)="answering.set(null)">Cancel</button></div>
+                    </div>
+                  } @else if (answerFor(d.id); as a) {
+                    <div class="small">{{ a.text }}</div><div class="xs muted">{{ a.at }} · <a class="link" (click)="startAnswer(d.id)">Edit</a></div>
+                  } @else {
+                    <div class="row"><span class="xs muted">No answer yet</span><button class="btn sm" (click)="startAnswer(d.id)">Answer</button></div>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="card-foot">The PRD status column is the source and stays as it is until the workbook is updated.</div>
+    </div>
+  </section>
+
+  <!-- Conflicts -->
+  <section class="stack">
+    <div class="section-title">
+      <div><h2>Conflicts between the documents</h2><p class="sub">Places where two source documents disagree. Severity and the recommended resolution come from the ingest, not from a decision anyone has made.</p></div>
+      <div class="seg">
+        @for (s of ['All', 'High', 'Medium', 'Low']; track s) {
+          <button [class.active]="sevFilter() === s" (click)="sevFilter.set(s)">{{ s }} <span class="n">{{ sevCount(s) }}</span></button>
+        }
+      </div>
+    </div>
+    @for (c of conflicts(); track c.id) {
+      <div class="card">
+        <div class="card-head">
+          <div class="row wrap gap-4"><span class="code-tag">{{ c.id }}</span><h3>{{ c.title }}</h3></div>
+          <div class="row wrap gap-4">
+            @if (c.id === 'INC-1') {<span class="badge navy">Resolve first</span>}
+            <span class="badge" [class.err]="c.sev === 'High'" [class.warn]="c.sev === 'Medium'">{{ c.sev }} severity</span>
+            <span class="badge">{{ answerFor(c.id) ? 'Decided here' : 'Open' }}</span>
+          </div>
+        </div>
+        <div class="card-body stack" style="gap: 10px">
+          <p class="small">{{ c.text }}</p>
+          <div class="row wrap gap-4 xs"><span class="muted">Documents involved</span>@for (d of c.docs; track d) {<span class="badge">{{ d }}</span>}</div>
+          <div class="callout info"><div><div class="eyebrow">Recommended resolution · not decided by anyone yet</div><div class="small" style="margin-top: 4px">{{ c.rec }}</div></div></div>
+          @if (c.id === 'INC-1') {
+            <div class="callout ok"><app-icon name="shield-check" /><div class="small"><strong>What this dashboard does.</strong> The app follows the PRD: a lead shows its stage and neutral Check items, never a number, rank or verdict. Only a signed-in agent can set Approved or Declined. Model confidence appears only on a classification, never as a rating of a lead.</div></div>
+          }
+        </div>
+        <div class="card-foot">
+          @if (answerFor(c.id); as a) {
+            <span><strong>Your decision:</strong> {{ a.text }} · {{ a.at }}</span>
+          } @else {
+            <span>Your decision · this browser only. None recorded.</span>
+          }
+          <span class="row"><button class="btn sm" (click)="save(c.id, 'Accepted the recommended resolution')">Accept recommendation</button><button class="btn sm ghost" (click)="startAnswer(c.id)">Decide differently</button></span>
+        </div>
+        @if (answering() === c.id) {
+          <div class="card-body row" style="border-top: 1px solid var(--border)">
+            <input class="input" style="flex: 1" [ngModel]="draft()" (ngModelChange)="draft.set($event)" placeholder="Your decision" />
+            <button class="btn sm primary" (click)="save(c.id)">Save</button>
+          </div>
+        }
+      </div>
+    }
+  </section>
+
+  <!-- Risk register -->
+  <section class="stack">
+    <div><h2>Risk register</h2><p class="sub muted small">The risks and mitigations listed in the PRD.</p></div>
+    <div class="card">
+      <div class="table-wrap">
+        <table class="tbl stack-sm">
+          <thead><tr><th>Risk</th><th>Impact</th><th>Stories affected</th><th>Mitigation in the PRD</th></tr></thead>
+          <tbody>
+            @for (r of risks; track r.id) {
+              <tr>
+                <td data-label="Risk"><div class="row gap-4"><span class="code-tag">{{ r.id }}</span><strong>{{ r.title }}</strong></div></td>
+                <td data-label="Impact"><span class="badge">Not rated</span></td>
+                <td data-label="Stories"><div class="row wrap gap-4">@for (s of r.stories; track s) {<span class="code-tag">{{ s }}</span>}</div></td>
+                <td data-label="Mitigation" class="small">{{ r.mitigation }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="card-foot">The PRD gives every risk a mitigation but no impact or likelihood. The Impact column says so instead of showing a guess.</div>
+    </div>
+  </section>
+
+  <!-- Costs -->
+  <section class="stack">
+    <div><h2>Tooling and licence costs</h2><p class="sub muted small">From the tooling sheet. USD per month.</p></div>
+    <div class="grid g-4">
+      <div class="card stat"><span class="t">Stated total</span><span class="big">$234</span><span class="note">As written in the sheet</span></div>
+      <div class="card stat"><span class="t">Sum of the listed rows</span><span class="big">${{ costSum }}</span><span class="note">${{ costSum - 234 }} more than stated</span></div>
+      <div class="card stat"><span class="t">Marked buy</span><span class="big">${{ costBuy }}</span><span class="note">3 tools</span></div>
+      <div class="card stat"><span class="t">On hold or undecided</span><span class="big">${{ costSum - costBuy }}</span><span class="note">1 line on hold · 6 with no decision</span></div>
+    </div>
+    <div class="callout warn"><app-icon name="warn" /><div><strong>The stated total and the listed rows differ by ${{ costSum - 234 }}.</strong> Ask the owner of the sheet which line the total leaves out before either number goes into a budget.</div></div>
+    <div class="split">
+      <div class="card">
+        <div class="card-head">
+          <div><h3>Subscriptions</h3><p class="sub">As listed, highest first.</p></div>
+          <div class="seg">
+            @for (f of ['All', 'Buy', 'Hold', 'No decision']; track f) {
+              <button [class.active]="costFilter() === f" (click)="costFilter.set(f)">{{ f }}</button>
+            }
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl stack-sm">
+            <thead><tr><th>Tool</th><th>Decision in the sheet</th><th>Billing</th><th class="right">Per month</th></tr></thead>
+            <tbody>
+              @for (c of costList(); track c.tool) {
+                <tr>
+                  <td data-label="Tool"><strong>{{ c.tool }}</strong>@if (c.note) {<div class="xs muted">{{ c.note }}</div>}</td>
+                  <td data-label="Decision"><span class="badge" [class.ok]="c.decision === 'Buy'" [class.warn]="c.decision === 'Hold'">{{ c.decision }}</span></td>
+                  <td data-label="Billing" class="small muted">{{ c.billing }}</td>
+                  <td data-label="Per month" class="right mono">${{ c.cost }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head flat"><div><h3>Monthly cost by tool</h3><p class="sub">Glean is priced per user and is not bought.</p></div></div>
+        <div class="card-body bars">
+          @for (c of costs; track c.tool) {
+            <div class="bar-row" style="cursor: default">
+              <span class="small">{{ c.tool }}</span>
+              <span class="track"><span class="fill" style="display: block" [style.width.%]="(c.cost / costMax) * 100"></span></span>
+              <span class="val">${{ c.cost }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Notes -->
+  <section class="card">
+    <div class="card-head flat"><div><h3>Your notes on this page</h3><p class="sub">Working notes that sit next to the source, never in place of it.</p></div></div>
+    @for (n of notes(); track n.ref) {
+      <div class="list-item"><span class="code-tag">{{ n.ref }}</span><span class="grow small">{{ n.text }}</span><span class="xs muted nowrap">{{ n.at }}</span></div>
+    } @empty {
+      <div class="empty">
+        <h4>No notes yet</h4>
+        <p class="small">Answer a blocking decision or accept a recommended resolution. Your notes are listed here.</p>
+      </div>
+    }
+    <div class="card-foot">
+      <span>Notes are kept in this browser only. Never put a password, key or token in a note.</span>
+      <span class="row"><button class="btn sm" (click)="copyLog()"><app-icon name="copy" [size]="11" />Copy decision log</button><button class="btn sm ghost" (click)="clear()">Clear all notes</button></span>
+    </div>
+  </section>
+</div>

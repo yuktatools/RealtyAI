@@ -1,0 +1,222 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <div class="crumbs"><a routerLink="/properties">Properties</a><app-icon name="chevron-right" [size]="11" />{{ p().address }}</div>
+      <h1 class="row wrap gap-4">{{ p().address }} <span class="badge demo">DEMO</span>
+        @if (p().pilot) { <span class="badge info"><app-icon name="flag" [size]="10" />Pilot</span> }
+      </h1>
+      <p class="sub">{{ p().city }} · {{ p().beds }} bd · {{ p().baths }} ba · {{ p().sqft.toLocaleString('en-US') }} sq ft · {{ money(p().rent) }} per month · Available {{ p().available }}</p>
+    </div>
+    <button class="btn"><app-icon name="pencil" />Edit property</button>
+  </div>
+
+  <div class="split">
+    <div class="stack">
+      <div class="card">
+        <div class="card-head flat">
+          <div><h3>Self-tour readiness</h3><p class="sub">An agent can approve a self-tour only when the unit is vacant and the lockbox is ready (AI-11).</p></div>
+        </div>
+        <div class="card-body stack" style="gap: 12px">
+          @if (vacant() && lockbox()) {
+            <div class="callout ok"><app-icon name="circle-check" /><div><div class="strong">Self-tour approval is available</div><div class="small" style="color: var(--text-2)">The unit is vacant and the lockbox is ready. An agent still approves each request, one at a time.</div></div></div>
+          } @else {
+            <div class="callout warn"><app-icon name="lock" /><div><div class="strong">Self-tour approval is not available</div><div class="small">{{ !vacant() ? 'The unit is occupied.' : '' }} {{ !lockbox() ? 'The lockbox is not ready.' : '' }} Approve is never shown on this unit's packets.</div></div></div>
+          }
+          <div class="grid g-2">
+            <div>
+              <div class="strong small">Occupancy</div>
+              <div class="seg" style="margin: 6px 0">
+                <button [class.active]="vacant()" (click)="vacant.set(true)">Vacant</button>
+                <button [class.active]="!vacant()" (click)="vacant.set(false)">Occupied</button>
+              </div>
+              <p class="xs muted">Occupied units never show Approve on a self-tour packet.</p>
+            </div>
+            <div class="row between" style="align-items: flex-start">
+              <div>
+                <div class="strong small">Lockbox ready</div>
+                <p class="xs muted">The lockbox is installed and working at the unit. Codes are released by hand in the MVP.</p>
+              </div>
+              <span class="row gap-4"><button class="switch lg" [class.on]="lockbox()" (click)="lockbox.set(!lockbox())" aria-label="Lockbox ready"></button><span class="mono xs">{{ lockbox() ? 'READY' : 'NOT READY' }}</span></span>
+            </div>
+          </div>
+          <div class="row wrap gap-4">
+            <span class="badge" [class.ok]="vacant()"><app-icon [name]="vacant() ? 'check' : 'x'" [size]="10" />Vacant: {{ vacant() ? 'yes' : 'no' }}</span>
+            <span class="badge" [class.ok]="lockbox()"><app-icon [name]="lockbox() ? 'check' : 'x'" [size]="10" />Lockbox ready: {{ lockbox() ? 'yes' : 'no' }}</span>
+          </div>
+          <p class="xs muted">Changing these never approves anything by itself. Approval is always an agent action on the request, and no lockbox code is released automatically.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head flat">
+          <div><h3>Leads pipeline</h3><p class="sub">{{ leads().length }} leads for this property, {{ openLeads() }} open. Stages and Check items only; leads are never scored or ranked.</p></div>
+        </div>
+        <div class="card-body">
+          <div class="stage-grid">
+            <button class="stage-cell" [class.active]="stageFilter() === 'all'" (click)="stageFilter.set('all')">
+              <span class="mono strong">{{ leads().length }}</span><span class="xs">All leads</span>
+            </button>
+            @for (s of stages; track s) {
+              <button class="stage-cell" [class.active]="stageFilter() === s" [class.zero]="!stageCount(s)" (click)="stageFilter.set(s)">
+                <span class="mono strong">{{ stageCount(s) }}</span><span class="xs">{{ s }}</span>
+              </button>
+            }
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl stack-sm">
+            <thead><tr><th>Lead</th><th>Stage</th><th>Check items</th><th>Next action</th><th class="right">Last activity ↓</th></tr></thead>
+            <tbody>
+              @for (l of shownLeads(); track l.id) {
+                <tr>
+                  <td data-label="Lead"><a [routerLink]="['/leads', l.id]">{{ l.name }}</a> <span class="badge demo">DEMO</span><div class="xs muted">{{ l.source }}{{ l.sourceNote ? ' · ' + l.sourceNote : '' }}</div></td>
+                  <td data-label="Stage"><app-stage [stage]="l.stage" /></td>
+                  <td data-label="Check items" class="muted">{{ l.checkItems ? l.checkItems + ' open' : 'None open' }}</td>
+                  <td data-label="Next action">
+                    @if (l.next.kind === 'none') { <span class="muted">No action</span> } @else { <a [routerLink]="['/leads', l.id]">{{ l.next.text }}</a> }
+                  </td>
+                  <td data-label="Last activity" class="right nowrap">{{ l.last }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="5" class="muted">No leads in this stage.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head flat">
+          <div><h3>Listing facts</h3><p class="sub">The assistant answers lead questions only from this list (AI-03). Anything else is passed to you as an open question, never guessed.</p></div>
+          <span class="badge"><app-icon name="building" [size]="10" />From listing facts</span>
+        </div>
+        <div class="card-body facts">
+          <div><div class="k">Rent</div><div class="v"><span class="mono">{{ money(p().rent) }}</span> per month</div></div>
+          <div><div class="k">Available</div><div class="v">{{ p().available }}, 2027 <span class="xs muted">{{ p().availableIn }}</span></div></div>
+          <div><div class="k">Home</div><div class="v">{{ p().beds }} bd · {{ p().baths }} ba · {{ p().sqft.toLocaleString('en-US') }} sq ft</div></div>
+          <div><div class="k">Parking</div><div class="v">One assigned driveway space plus street parking</div></div>
+          <div><div class="k">Laundry</div><div class="v">Washer and dryer in unit</div></div>
+          <div><div class="k">Utilities</div><div class="v">Tenant pays electric and gas; water included</div></div>
+          <div><div class="k">Lease term</div><div class="v">12 months</div></div>
+          <div><div class="k">Security deposit</div><div class="v">One month of rent</div></div>
+          <div><div class="k">Pet fee</div><div class="v"><span class="badge warn"><app-icon name="warn" [size]="10" />Needs info</span></div></div>
+          <div><div class="k">Smoking</div><div class="v">No smoking</div></div>
+        </div>
+        <div class="card-foot" style="justify-content: flex-start"><app-icon name="warn" [size]="12" />1 fact missing: pet fee. A lead who asks is told the agent will follow up.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head flat">
+          <div><h3>Pet policy and occupancy limit</h3><p class="sub">AI-05 compares what a lead states with these limits and lists any difference as a neutral Check item. It never decides.</p></div>
+        </div>
+        <div class="card-body facts">
+          <div><div class="k">Pets</div><div class="v"><span class="badge ok"><app-icon name="check" [size]="10" />Pets allowed</span></div></div>
+          <div><div class="k">Maximum pets</div><div class="v">1</div></div>
+          <div><div class="k">Maximum occupants</div><div class="v">4</div></div>
+          <div><div class="k">Policy notes</div><div class="v">One pet under 40 lb. Pet fee applies.</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head flat">
+          <div><h3>Owner's written screening criteria</h3><p class="sub">Entered by an agent from what the owner sent. Used by AI-13 to lay out the landlord summary.</p></div>
+          @if (p().ownerCriteria) {
+            <span class="badge ok"><app-icon name="file" [size]="10" />On file</span>
+          } @else {
+            <span class="badge warn"><app-icon name="warn" [size]="10" />Missing</span>
+          }
+        </div>
+        @if (p().ownerCriteria) {
+          <div class="card-body facts">
+            <div><div class="k">Income guideline</div><div class="v">3× monthly rent <span class="xs muted">{{ money(p().rent * 3) }} per month at the current rent</span></div></div>
+            <div><div class="k">Lease term</div><div class="v">12 months</div></div>
+            <div><div class="k">Notes from the owner</div><div class="v">Owner asks for gross household income of about 3× rent and a 12-month lease.</div></div>
+          </div>
+        } @else {
+          <div class="card-body"><p class="small muted">No criteria on file. AI-13 cannot lay out a landlord summary until an agent enters them.</p><button class="btn sm" style="margin-top: 8px"><app-icon name="plus" [size]="11" />Add owner criteria</button></div>
+        }
+        <div class="card-foot" style="justify-content: flex-start"><app-icon name="shield" [size]="12" />For agents and the landlord summary only. The assistant never tells a lead whether they qualify.</div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="card">
+        <div class="card-head">
+          <div><h3>Upcoming tours</h3><p class="sub">{{ tours().length }} tour{{ tours().length === 1 ? '' : 's' }} this week, including requests waiting for approval.</p></div>
+          <a class="btn ghost sm" routerLink="/tours">All tours <app-icon name="arrow-right" [size]="12" /></a>
+        </div>
+        @for (t of tours(); track t.lead) {
+          <a class="list-item link-row" [routerLink]="['/leads', t.leadId]">
+            <div class="grow">
+              <div class="row gap-4"><span class="strong">{{ t.lead }}</span><span class="badge demo">DEMO</span></div>
+              <div class="meta">{{ t.day === 3 ? 'Today' : t.day === 4 ? 'Tomorrow' : 'Sat' }} · {{ t.kind === 'self' ? 'Self-tour' : 'Agent tour' }}</div>
+              <div class="row wrap gap-4" style="margin-top: 4px"><span class="badge info"><app-icon name="calendar" [size]="10" />Scheduled</span><span class="badge warn"><app-icon name="clock" [size]="10" />{{ t.status }}</span></div>
+            </div>
+            <app-icon name="chevron-right" />
+          </a>
+        } @empty {
+          <div class="card-body small muted">No upcoming tours.</div>
+        }
+        <div class="card-foot">Earlier: 2 completed · 1 cancelled.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div><h3>Applications</h3><p class="sub">Leads at this property that are applying or with the landlord.</p></div>
+          <a class="btn ghost sm" routerLink="/applications">All applications <app-icon name="arrow-right" [size]="12" /></a>
+        </div>
+        @if (app(); as a) {
+          <a class="list-item link-row" [routerLink]="['/applications', a.id]">
+            <div class="grow">
+              <div class="row gap-4"><span class="strong">{{ a.name }}</span><span class="badge demo">DEMO</span></div>
+              <div class="meta">2 applicants · 2 of 2 RentSpree reports submitted</div>
+              <div class="row wrap gap-4" style="margin-top: 4px"><app-stage [stage]="a.stage" /><span class="badge warn"><app-icon name="clock" [size]="10" />{{ a.next.text }}</span></div>
+            </div>
+            <app-icon name="chevron-right" />
+          </a>
+        } @else {
+          <div class="card-body small muted">No applications.</div>
+        }
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div><h3>State and AI-10</h3><p class="sub">AI-10 is the ID photo quality pre-check. It has one switch per state, off by default.</p></div>
+          <span class="badge"><app-icon name="minus" [size]="10" />Off in GA</span>
+        </div>
+        <div class="card-body">
+          <div class="kv">
+            <div class="k">State</div><div class="v">Georgia (GA)</div>
+            <div class="k">AI-10 story switch</div><div class="v"><span class="badge"><app-icon name="minus" [size]="10" />Off</span></div>
+            <div class="k">GA switch</div><div class="v"><span class="badge"><app-icon name="minus" [size]="10" />Off</span></div>
+            <div class="k">Open dependency</div><div class="v"><span class="badge err"><app-icon name="shield" [size]="10" />Legal review (IL BIPA, TX, WA)</span></div>
+          </div>
+          <p class="xs muted" style="margin-top: 8px">No photo pre-check runs for this property. Self-tour packets say photos are not collected, and you verify ID your usual way. Both switches must be on before that changes.</p>
+        </div>
+        <div class="card-foot"><a routerLink="/controls">Open AI controls <app-icon name="arrow-right" [size]="11" /></a></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head flat"><h3>Owner and agent</h3></div>
+        <div class="card-body">
+          <div class="kv">
+            <div class="k">Listing agent</div><div class="v">{{ p().agent ?? 'Unassigned' }} <span class="badge demo">DEMO</span></div>
+            <div class="k">Landlord</div><div class="v">{{ p().landlord ?? '—' }} <span class="badge demo">DEMO</span></div>
+            <div class="k">Landlord email</div><div class="v mono small">{{ p().landlordEmail ?? '—' }}</div>
+            <div class="k">Property ID</div><div class="v mono">{{ p().id }}</div>
+          </div>
+        </div>
+        <div class="card-foot" style="justify-content: flex-start"><app-icon name="shield" [size]="12" />Nothing is emailed to the landlord until an agent chooses a recommendation and sends the draft.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head flat"><div><h3>Recent changes</h3><p class="sub">From the audit log. Every edit to this property is recorded with who made it.</p></div></div>
+        <div class="empty">
+          <span class="ico-box grey"><app-icon name="history" [size]="16" /></span>
+          <h4>No changes yet</h4>
+          <p class="small">Edits to occupancy, lockbox, listing facts or owner criteria will be listed here.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

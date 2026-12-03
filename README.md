@@ -271,15 +271,15 @@ Also outside the 13-story MVP: FMLS/MLS import, multi-platform listing distribut
 
 ## Repository layout
 
-The repository is new, and the prototype source has not been committed yet. The planned layout is:
-
 ```
 realtyai/
 ├── README.md        This file
-├── docs/            PRD, release plan, functional specs, prototype walkthrough
-├── prototype/       Dashboard prototype (sample data)
-└── src/             Workflow engine, AI services, agent console (from Sprint 0)
+├── dashboard/       Angular UI for the agent console and project pages (sample data, no backend)
+├── docs/            PRD, release plan, functional specs, prototype walkthrough (planned)
+└── src/             Workflow engine, AI services (planned, from Sprint 0)
 ```
+
+To run the dashboard: `cd dashboard`, then `npm install` and `npm start`. See [dashboard/README.md](dashboard/README.md).
 
 ---
 

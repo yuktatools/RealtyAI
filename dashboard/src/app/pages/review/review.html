@@ -1,0 +1,183 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h1>Review queue</h1>
+      <p class="sub">Confirm or correct what the AI was not sure about. Nothing is decided for you, nothing is written without your action, and no email is ever discarded.</p>
+    </div>
+    <a class="btn" routerLink="/controls"><app-icon name="sliders" />Thresholds and switches</a>
+  </div>
+
+  <div class="tabs">
+    <button [class.active]="tab() === 'queue'" (click)="tab.set('queue')"><app-icon name="clipboard-check" />Review queue <span class="n">8</span></button>
+    <button [class.active]="tab() === 'emails'" (click)="tab.set('emails')"><app-icon name="mail" />Inbound emails <span class="n">16</span></button>
+    <button [class.active]="tab() === 'intent'" (click)="tab.set('intent')"><app-icon name="message" />Intent log <span class="n">114</span></button>
+  </div>
+
+  <div class="card summary-strip">
+    <div class="cell accent-left">
+      <div class="small">Needs review</div>
+      <div class="mono big">8</div>
+      <div class="xs muted">4 types of item</div>
+    </div>
+    <div class="cell">
+      <div class="small">Handled manually</div>
+      <div class="mono big">0</div>
+      <div class="xs muted">None taken over by hand</div>
+    </div>
+    <div class="cell">
+      <div class="small row gap-4"><app-icon name="target" />Eval examples from corrections</div>
+      <div class="mono big">1</div>
+      <div class="xs"><a>0 added in this demo session · View</a></div>
+    </div>
+    <div class="cell">
+      <div class="small">Oldest waiting</div>
+      <div class="mono big">19 h 38 min</div>
+      <div class="xs muted">Flagged Yesterday · 2:52 PM</div>
+    </div>
+  </div>
+
+  <p class="small muted row wrap gap-4">
+    <app-icon name="sliders" />Configured thresholds: Email classifier <strong class="mono">0.80</strong> · Lead extractor <strong class="mono">0.80</strong> ·
+    Inbound-text intent router <strong class="mono">0.85</strong> · Screening conversation <strong class="mono">0.80</strong>. Output below its threshold comes here instead of acting.
+    <a routerLink="/controls">Change in AI controls</a>
+  </p>
+
+  <div class="card queue" [class.show-detail]="mobileDetail()">
+    <div class="q-list">
+      <div class="q-head">
+        <div class="seg">
+          <button [class.active]="state() === 'needs'" (click)="state.set('needs')">Needs review <span class="n">8</span></button>
+          <button [class.active]="state() === 'manual'" (click)="state.set('manual')">Manual <span class="n">0</span></button>
+          <button [class.active]="state() === 'resolved'" (click)="state.set('resolved')">Resolved <span class="n">2</span></button>
+        </div>
+        <select class="select" [ngModel]="type()" (ngModelChange)="type.set($event)" aria-label="Type">
+          <option value="">All types</option>
+          @for (t of types; track t) {
+            <option [value]="t">{{ t }}</option>
+          }
+        </select>
+      </div>
+
+      @if (state() === 'needs') {
+        @for (g of groups(); track g.name) {
+          <div class="q-group">
+            <div class="eyebrow row gap-4"><app-icon [name]="g.icon" />{{ g.name }} <span class="mono">{{ g.items.length }}</span></div>
+            <div class="xs muted">{{ g.note }}</div>
+          </div>
+          @for (i of g.items; track i.id) {
+            <button class="q-item" [class.selected]="i.id === selectedId()" (click)="select(i.id)">
+              <div class="row between">
+                <span class="row gap-4"><span class="strong">{{ i.title }}</span><span class="badge demo">DEMO</span></span>
+                <span class="row gap-4 xs muted nowrap">{{ i.when }} <app-icon name="chevron-right" [size]="12" /></span>
+              </div>
+              <div class="small text-2">{{ i.quote }}</div>
+              <div class="row gap-4 xs">
+                <span class="code-tag">{{ i.story }}</span>
+                <app-icon [name]="i.outputIcon" [size]="11" />
+                <span>{{ i.output }}</span>
+                <span class="mono strong">{{ i.conf.toFixed(2) }}</span>
+                <span class="mono muted">/ {{ i.threshold.toFixed(2) }}</span>
+              </div>
+            </button>
+          }
+        }
+      } @else {
+        <div class="empty">
+          <h4>{{ state() === 'manual' ? 'Nothing handled manually' : '2 resolved items' }}</h4>
+          <p class="small">Resolved items keep their correction as an evaluation example.</p>
+        </div>
+      }
+      <div class="q-keys hide-sm">
+        <span class="kbd">J</span><span class="kbd">K</span> or <span class="kbd">↓</span><span class="kbd">↑</span> move ·
+        <span class="kbd">C</span> confirm · <span class="kbd">E</span> correct · <span class="kbd">M</span> handle manually
+      </div>
+    </div>
+
+    <div class="q-detail">
+      @if (item(); as i) {
+        <div class="d-head">
+          <button class="btn ghost sm back" (click)="mobileDetail.set(false)"><app-icon name="chevron-left" />Back to queue</button>
+          <div class="row between wrap">
+            <span class="eyebrow">{{ i.group }} · {{ i.story }}</span>
+            <span class="badge warn"><app-icon name="eye" [size]="10" />Needs review</span>
+          </div>
+          <h2 class="row gap-4">{{ i.title }} <span class="badge demo">DEMO</span></h2>
+          <div class="xs muted"><span class="mono">{{ i.id }}</span> · Flagged {{ i.when }}</div>
+        </div>
+
+        <div class="d-section">
+          <div class="eyebrow row gap-4"><app-icon [name]="i.from ? 'mail' : 'message'" />Original input · {{ i.from ? 'Email' : 'Text' }}</div>
+          @if (i.from) {
+            <div class="kv left mail-meta">
+              <div class="k">From</div><div class="v">{{ i.from }}</div>
+              <div class="k">Subject</div><div class="v strong">{{ i.subject }}</div>
+              <div class="k">Received</div><div class="v">{{ i.received }}</div>
+            </div>
+          }
+          <div class="quote mono">{{ i.body }}</div>
+          @if (i.from) {
+            <a class="small">Open in the email log <app-icon name="arrow-right" [size]="11" /></a>
+          }
+        </div>
+
+        <div class="d-section">
+          <div class="eyebrow row gap-4"><app-icon name="sparkles" />What the AI returned</div>
+          <div class="ai-box">
+            <div class="xs muted">Category</div>
+            <div class="row gap-4"><span class="badge">{{ i.output }}</span><span class="mono xs muted">{{ i.category }}</span></div>
+            <div class="conf">
+              <div class="conf-track"><div class="conf-fill" [style.width.%]="pct(i.conf)"></div><div class="conf-mark" [style.left.%]="pct(i.threshold)"></div></div>
+            </div>
+            <div class="row wrap gap-4 small">
+              <strong class="mono">{{ i.conf.toFixed(2) }}</strong> confidence
+              <span class="mono muted">threshold {{ i.threshold.toFixed(2) }}</span>
+              @if (i.conf >= i.threshold) {
+                <span class="badge ok"><app-icon name="check" [size]="10" />At or above threshold</span>
+              } @else {
+                <span class="badge warn"><app-icon name="warn" [size]="10" />Below threshold</span>
+              }
+            </div>
+            <div class="xs muted" style="margin-top: 8px">Reason</div>
+            <div class="small">{{ i.reason }}</div>
+          </div>
+          <div class="kv">
+            <div class="k">Service</div><div class="v">{{ i.service }}</div>
+            <div class="k">Story</div><div class="v"><span class="code-tag">{{ i.story }}</span></div>
+            <div class="k">Prompt version</div><div class="v mono small">{{ i.prompt }}</div>
+            <div class="k">Model version</div><div class="v mono small">{{ i.model }}</div>
+          </div>
+        </div>
+
+        <div class="d-section">
+          <div class="eyebrow row gap-4"><app-icon name="user" />Your decision</div>
+          <p class="small">Confirm if the AI got it right. If not, pick the right value below. A correction is logged as a new evaluation example.</p>
+          <div class="small muted">Or choose the correct value</div>
+          <div class="stack" style="gap: 6px">
+            @for (o of i.options; track o.label) {
+              <div class="radio-card" [class.selected]="choice() === o.label" (click)="choice.set(o.label)">
+                <span class="radio-dot"></span>
+                <div>
+                  <div class="strong small row gap-4">{{ o.label }}
+                    @if (o.ai) {
+                      <span class="badge ai"><app-icon name="sparkles" [size]="10" />AI output</span>
+                    }
+                  </div>
+                  <div class="xs muted">{{ o.note }}</div>
+                </div>
+              </div>
+            }
+          </div>
+          <label class="label" style="margin-top: 6px">Note for the evaluation set (optional)</label>
+          <input class="input" style="width: 100%" placeholder="Why the AI output was wrong" [ngModel]="note()" (ngModelChange)="note.set($event)" />
+          <div><button class="btn sm" [disabled]="!choice()"><app-icon name="pencil" [size]="11" />Save correction</button></div>
+        </div>
+
+        <div class="d-actions">
+          <button class="btn primary"><app-icon name="check" [size]="12" />Confirm: {{ i.output }} <span class="kbd">C</span></button>
+          <button class="btn"><app-icon name="pencil" [size]="12" />Correct</button>
+          <button class="btn ghost"><app-icon name="user" [size]="12" />Handle manually</button>
+        </div>
+      }
+    </div>
+  </div>
+</div>

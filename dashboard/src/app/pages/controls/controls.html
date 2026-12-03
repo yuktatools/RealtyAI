@@ -1,0 +1,227 @@
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h1>AI controls</h1>
+      <p class="sub">Switches, thresholds and rollback for the 13 AI stories, with the compliance monitor, quality and cost, integrations and the audit log. AI reads, extracts, summarizes and drafts. People decide.</p>
+    </div>
+    <div class="actions">
+      <span class="badge"><app-icon name="sliders" [size]="10" />{{ onCount() }} of 13 stories on</span>
+      <button class="btn danger" (click)="smsPaused.set(!smsPaused())">
+        <app-icon [name]="smsPaused() ? 'play' : 'pause'" />{{ smsPaused() ? 'Resume outbound SMS' : 'Pause all outbound SMS' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    @for (t of tabs; track t.key) {
+      <button [class.active]="tab() === t.key" (click)="tab.set(t.key)"><app-icon [name]="t.icon" />{{ t.label }}
+        @if (t.n) { <span class="n">{{ t.n }}</span> }
+      </button>
+    }
+  </div>
+
+  @switch (tab()) {
+    @case ('switches') {
+      <div class="card rollback">
+        <div class="rb-left">
+          <div class="eyebrow">Rollback switch</div>
+          <h2 class="row gap-4"><app-icon name="message" [size]="16" />Pause all outbound SMS</h2>
+          <p class="small muted">One switch stops every outbound text: screening, slot offers, confirmations and agent-typed texts. Inbound texts are still received.</p>
+          <div class="row" style="margin-top: 8px">
+            <button class="switch lg" [class.on]="!smsPaused()" (click)="smsPaused.set(!smsPaused())" aria-label="Outbound SMS"></button>
+            <span class="mono strong small">{{ smsPaused() ? 'PAUSED' : 'SENDING' }}</span>
+            <span class="xs muted">{{ smsPaused() ? 'Paused in this demo session' : 'Never used in this workspace' }}</span>
+          </div>
+        </div>
+        <div class="rb-right">
+          <div class="eyebrow">If an AI story misbehaves</div>
+          <ol class="steps">
+            <li><span class="num-circle">1</span><div><div class="row wrap gap-4 strong small">Turn off the affected story's switch <span class="badge"><app-icon name="minus" [size]="10" />{{ 13 - onCount() }} story off{{ onCount() === 12 ? ' (AI-10, as planned)' : '' }}</span></div><div class="xs muted">Its work goes to the agent's review queue. Nothing is dropped.</div></div></li>
+            <li><span class="num-circle">2</span><div><div class="row wrap gap-4 strong small">Pause all outbound SMS with one switch <span class="badge" [class.warn]="smsPaused()"><app-icon [name]="smsPaused() ? 'pause' : 'play'" [size]="10" />{{ smsPaused() ? 'Paused' : 'Not paused' }}</span></div><div class="xs muted">Use it when a texting story misbehaves and the cause is not clear yet.</div></div></li>
+            <li><span class="num-circle">3</span><div><div class="strong small">Notify agents within 15 minutes</div><div class="xs muted">Agents pick up the affected work by hand until the fix is in.</div></div></li>
+            <li><span class="num-circle">4</span><div><div class="strong small">Fix, re-run the evaluation set, switch back on</div><div class="xs muted">Only after the product owner approves.</div></div></li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="split">
+        <div class="stack">
+          <div class="section-title">
+            <div><h2>AI story switches</h2><p class="sub">Every story sits behind its own switch. Off never drops work: it goes to the agent's review queue.</p></div>
+            <a class="btn sm" routerLink="/review"><app-icon name="clipboard-check" [size]="12" />Review queue (8)</a>
+          </div>
+          @for (e of epics; track e.id) {
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3><span class="mono epic-id">{{ e.id }}</span> {{ e.title }}</h3>
+                  <p class="sub">{{ e.desc }}</p>
+                </div>
+                <span class="code-tag">{{ epicOn(e.stories) }} of {{ e.stories.length }} on</span>
+              </div>
+              @for (s of e.stories; track s.id) {
+                <div class="story">
+                  <span class="code-tag">{{ s.id }}</span>
+                  <div class="grow">
+                    <div class="row wrap gap-4">
+                      <span class="strong">{{ s.title }}</span>
+                      <span class="badge prio-{{ s.prio.toLowerCase() }}">{{ s.prio }}</span>
+                      @if (s.id === 'AI-10') {
+                        <span class="badge err"><app-icon name="shield" [size]="10" />Blocked by legal</span>
+                        <span class="badge warn"><app-icon name="inbox" [size]="10" />Work goes to the agent's queue</span>
+                      }
+                    </div>
+                    <div class="small"><strong>When off:</strong> {{ s.whenOff }}</div>
+                    <div class="xs muted">{{ s.service }} · Sprint {{ s.sprint }} · Target: {{ s.target }}@if (s.id === 'AI-10') { · Last change: Maya Okafor, 3 days ago }</div>
+                    @if (s.id === 'AI-10') {
+                      <div class="states">
+                        <div class="states-head small"><strong>Per-state switches</strong> <span class="muted">Off by default. No effect while AI-10 is off.</span></div>
+                        @for (st of states; track st.code) {
+                          <div class="state-row">
+                            <div>
+                              <div class="row gap-4"><span class="mono muted">{{ st.code }}</span><strong class="small">{{ st.name }}</strong>
+                                @if (st.legal) { <span class="badge err"><app-icon name="shield" [size]="10" />Legal note</span> }
+                              </div>
+                              <div class="xs muted">{{ st.note }}</div>
+                            </div>
+                            <span class="row gap-4"><button class="switch" [class.on]="stateOn()[st.code]" (click)="toggleState(st.code)" [attr.aria-label]="st.name"></button><span class="mono xs">{{ stateOn()[st.code] ? 'ON' : 'OFF' }}</span></span>
+                          </div>
+                        }
+                      </div>
+                    }
+                  </div>
+                  <span class="row gap-4 sw"><button class="switch lg" [class.on]="storyOn()[s.id]" (click)="toggleStory(s.id)" [attr.aria-label]="s.id"></button><span class="mono xs">{{ storyOn()[s.id] ? 'ON' : 'OFF' }}</span></span>
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="card-head flat">
+              <div><h3>Confidence thresholds</h3><p class="sub">Per AI service. At or above the threshold the output continues. Below it, the output goes to the agent's review queue. Confidence is about one classification, never a rating of a lead.</p></div>
+            </div>
+            @for (svc of services; track svc.name) {
+              <div class="svc">
+                <div class="row between wrap">
+                  <span class="strong small row gap-4">{{ svc.name }}
+                    @if (!svc.deployed) { <span class="badge"><app-icon name="minus" [size]="10" />Not deployed</span> }
+                  </span>
+                  <span class="row gap-4 wrap">
+                    @for (st of svc.stories; track st) { <span class="code-tag" [class.warn]="!svc.deployed">{{ st }}</span> }
+                  </span>
+                </div>
+                <div class="row" style="margin-top: 8px">
+                  <input type="range" min="0.5" max="0.99" step="0.01" [ngModel]="thresholds()[svc.name]" (ngModelChange)="setThreshold(svc.name, $event)" [attr.aria-label]="svc.name + ' threshold'" />
+                  <input class="input mono th" type="number" min="0.5" max="0.99" step="0.01" [ngModel]="thresholds()[svc.name].toFixed(2)" (ngModelChange)="setThreshold(svc.name, $event)" />
+                </div>
+                <div class="row between mono xs muted"><span>0.50</span><span>more goes to the agent →</span><span>0.99</span></div>
+                <div class="row gap-4 xs" style="margin-top: 6px">
+                  <span class="code-tag">Default {{ svc.def.toFixed(2) }}</span>
+                  @if (svc.inReview) { <a routerLink="/review">{{ svc.inReview }} item{{ svc.inReview > 1 ? 's' : '' }} in review now</a> }
+                </div>
+                <div class="kv" style="margin-top: 6px">
+                  <div class="k small">Prompt version</div><div class="v mono small">{{ svc.prompt }}</div>
+                  <div class="k small">Model</div><div class="v mono small">{{ svc.model }} <span class="xs muted">{{ svc.modelNote }}</span></div>
+                </div>
+              </div>
+            }
+          </div>
+
+          <div class="card">
+            <div class="card-head flat">
+              <div><h3>Scripts and fixed rules</h3><p class="sub">Read-only. These are rules settings in the workflow engine, not AI. A prompt or script change re-runs the evaluation set before it goes live.</p></div>
+              <app-icon name="lock" />
+            </div>
+            <div class="card-body">
+              <div class="kv">
+                @for (r of rules; track r[0]) {
+                  <div class="k small">{{ r[0] }}</div><div class="v small" [class.mono]="r[1].includes('@')">{{ r[1] }}</div>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+
+    @case ('compliance') {
+      <div class="grid g-3">
+        @for (c of compliance; track c.label) {
+          <div class="card stat">
+            <span class="t"><app-icon name="shield-check" />{{ c.label }}</span>
+            <span class="big">{{ c.value }}</span>
+            <span class="note">{{ c.note }}</span>
+            <span><span class="badge ok"><app-icon name="circle-check" [size]="10" />On track</span></span>
+          </div>
+        }
+      </div>
+      <div class="callout info"><app-icon name="info" />Compliance checks run daily for the first 30 days after go-live, then weekly (QA). If compliance fails during the pilot, the pilot stops that day.</div>
+    }
+
+    @case ('quality') {
+      <div class="grid g-3">
+        <div class="card stat"><span class="t"><app-icon name="pencil" />AI corrections rate</span><span class="big">6.5%</span><span class="note">24 of 371 AI outputs, this month</span></div>
+        <div class="card stat"><span class="t"><app-icon name="dollar" />AI cost this month</span><span class="big">$9.57<span class="u">of $150 cap</span></span><span class="note">6% used · $0.44 per lead</span></div>
+        <div class="card stat"><span class="t"><app-icon name="target" />Eval examples from corrections</span><span class="big">1</span><span class="note">Added to the evaluation sets</span></div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table class="tbl stack-sm">
+            <thead><tr><th>AI service</th><th class="right">Outputs</th><th class="right">Corrections</th><th class="right">Correction rate</th><th class="right">Cost</th></tr></thead>
+            <tbody>
+              @for (q of quality; track q.service) {
+                <tr>
+                  <td data-label="AI service" class="strong">{{ q.service }}</td>
+                  <td data-label="Outputs" class="right mono">{{ q.outputs }}</td>
+                  <td data-label="Corrections" class="right mono">{{ q.corrections }}</td>
+                  <td data-label="Correction rate" class="right mono">{{ q.rate }}</td>
+                  <td data-label="Cost" class="right mono">{{ q.cost }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="card-foot">Demo values. Weekly 50-item samples per service are compared with the evaluation targets.</div>
+      </div>
+    }
+
+    @case ('integrations') {
+      <div class="grid g-2">
+        @for (i of integrations; track i.name) {
+          <div class="card pad row" style="align-items: flex-start; gap: 12px">
+            <span class="ico-box grey"><app-icon [name]="i.icon" /></span>
+            <div class="grow" style="flex: 1">
+              <div class="row between wrap"><strong>{{ i.name }}</strong><span class="badge" [class.warn]="i.status === 'Not connected'">{{ i.status }}</span></div>
+              <p class="small muted" style="margin-top: 4px">{{ i.note }}</p>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    @case ('audit') {
+      <div class="card">
+        <div class="table-wrap">
+          <table class="tbl stack-sm">
+            <thead><tr><th>Event</th><th>Record</th><th>Who</th><th>When</th></tr></thead>
+            <tbody>
+              @for (a of audit; track $index) {
+                <tr>
+                  <td data-label="Event"><span class="row gap-4"><app-icon [name]="a.icon" [size]="12" />{{ a.title }}</span>@if (a.detail) {<div class="xs muted">{{ a.detail }}</div>}</td>
+                  <td data-label="Record">{{ a.link }}</td>
+                  <td data-label="Who">
+                    @if (a.actor === 'System') { <span class="badge ai">System</span> } @else { {{ a.actor }} }
+                  </td>
+                  <td data-label="When" class="nowrap muted">{{ a.when }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="card-foot">Showing {{ audit.length }} of 81 audit entries. Every agent and system action is recorded.</div>
+      </div>
+    }
+  }
+</div>
